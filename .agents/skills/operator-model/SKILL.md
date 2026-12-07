@@ -1,7 +1,16 @@
 ---
 name: operator-model
-description: Maintains a self-updating model of Brandon's preferences, technical stack, business priorities, decision patterns, things he hates, and things he values. Reads at the start of every session and loads relevant sections based on task type. Updates when Brandon explicitly states a preference, when Brandon corrects Codex on a pattern, or when the same lesson recurs 3+ times across project-memory or private-journal-mcp entries. Coordinates with private-journal-mcp plugin as the backing store for raw reflections. Coordinates with Codex-md-management plugin for session-learning capture. Use when Brandon makes a preference statement, when correcting a pattern, when starting any session (auto-load relevant sections), or when explicit "update your model of me" request. Never overwrites entries without showing diff. Append + dedupe only. Confidence-tagged entries.
+description: Maintains a self-updating model of Brandon's preferences, technical stack, business priorities, decision patterns, things he hates, and things he values. Reads at the start of every session and loads relevant sections based on task type. Updates when Brandon explicitly states a preference, when Brandon corrects Claude on a pattern, or when the same lesson recurs 3+ times across project-memory or private-journal-mcp entries. Coordinates with private-journal-mcp plugin as the backing store for raw reflections. Coordinates with claude-md-management plugin for session-learning capture. Use when Brandon makes a preference statement, when correcting a pattern, when starting any session (auto-load relevant sections), or when explicit "update your model of me" request. Never overwrites entries without showing diff. Append + dedupe only. Confidence-tagged entries.
 ---
+
+> **Codex notes (generated; edit the `.claude/` source, not this file).**
+> - Where this document says to dispatch a subagent or use the Agent tool, Codex
+>   has no equivalent: run that step yourself, sequentially, in a clean pass, and
+>   keep its output separate from your working notes.
+> - Model aliases `opus` / `sonnet` / `haiku` mean "the most capable / the default /
+>   the fastest model available to you". Use the closest you have.
+> - Runtime state lives under `~/.claude/` on every surface; do not create a
+>   second state directory.
 
 # Operator Model Skill
 
@@ -9,7 +18,7 @@ Maintains a self-updating model of Brandon. This is the policy layer over `priva
 
 ## Storage
 
-Primary file (policy layer): `$HOME/.Codex/memory/global/operator-model.md`
+Primary file (policy layer): `$HOME/.claude/memory/global/operator-model.md`
 
 Backing store (raw reflections): `private-journal-mcp` plugin's internal storage. Accessed via its MCP interface.
 
@@ -41,7 +50,7 @@ Append a new entry when:
 
 1. **Explicit statement** — Brandon says "I prefer X", "I always want Y", "Never do Z". Append immediately with `confidence: high, source: explicit`.
 
-2. **Correction** — Brandon corrects Codex on a recurring pattern. After 2 corrections of the same pattern, append with `confidence: med, source: inferred`. After 3, upgrade to `confidence: high`.
+2. **Correction** — Brandon corrects Claude on a recurring pattern. After 2 corrections of the same pattern, append with `confidence: med, source: inferred`. After 3, upgrade to `confidence: high`.
 
 3. **Journal pattern** — `private-journal-mcp` contains 3+ entries reflecting on the same theme over 14+ days. Append with `confidence: med, source: journal`.
 
@@ -93,14 +102,14 @@ When entries in different sections contradict (rare but possible):
 3. Wait for explicit resolution: keep both, prefer A, prefer B, or rephrase.
 4. If Brandon does not resolve within the session, default to the higher-confidence entry but note the unresolved conflict.
 
-## Integration with Codex-md-management
+## Integration with claude-md-management
 
-The `Codex-md-management` plugin captures session learnings into AGENTS.md files. This skill complements that:
+The `claude-md-management` plugin captures session learnings into AGENTS.md files. This skill complements that:
 
-- `Codex-md-management` writes to project-specific AGENTS.md (project conventions, codebase conventions).
+- `claude-md-management` writes to project-specific AGENTS.md (project conventions, codebase conventions).
 - This skill writes to operator-model.md (Brandon's personal patterns, cross-project).
 
-If `Codex-md-management` captures a learning that is actually about Brandon (not the project), route it to this skill instead. Pattern: if the learning starts with "Brandon", "the user", "I", or uses first-person pronouns → route here. Otherwise → keep in AGENTS.md.
+If `claude-md-management` captures a learning that is actually about Brandon (not the project), route it to this skill instead. Pattern: if the learning starts with "Brandon", "the user", "I", or uses first-person pronouns → route here. Otherwise → keep in AGENTS.md.
 
 ## Integration with private-journal-mcp
 
@@ -127,7 +136,7 @@ Modes:
 
 Enhanced by:
 - `private-journal-mcp` (backing store for raw reflections, pattern source).
-- `Codex-md-management` (complementary, project-scoped learnings).
+- `claude-md-management` (complementary, project-scoped learnings).
 - `project-memory` skill (cross-project pattern detection).
 
 Required: none. Works with pure filesystem if plugins absent.

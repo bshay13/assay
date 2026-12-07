@@ -1,14 +1,23 @@
 ---
 name: project-memory
-description: Routes durable lessons to per-project memory files and loads relevant lessons at task start. Maintains separate lesson namespaces for auto-co, margin-invest, and personal projects. Use when starting a new task (loads project's recent lessons into context), when a /assay run completes (appends new lessons), when Brandon explicitly states a preference or correction worth remembering, when a recurring pattern is observed across 3+ tasks, or when the user asks "remember this" or "log this". Detects current project via .Codex/project-name file, git remote URL pattern matching, or working directory path. Falls back to personal namespace. Caps at 500 entries per project; archives oldest 100 into compressed file when over limit. Never deletes entries without compression. Always appends, never overwrites individual entries.
+description: Routes durable lessons to per-project memory files and loads relevant lessons at task start. Maintains separate lesson namespaces for auto-co, margin-invest, and personal projects. Use when starting a new task (loads project's recent lessons into context), when a /assay run completes (appends new lessons), when Brandon explicitly states a preference or correction worth remembering, when a recurring pattern is observed across 3+ tasks, or when the user asks "remember this" or "log this". Detects current project via .claude/project-name file, git remote URL pattern matching, or working directory path. Falls back to personal namespace. Caps at 500 entries per project; archives oldest 100 into compressed file when over limit. Never deletes entries without compression. Always appends, never overwrites individual entries.
 ---
+
+> **Codex notes (generated; edit the `.claude/` source, not this file).**
+> - Where this document says to dispatch a subagent or use the Agent tool, Codex
+>   has no equivalent: run that step yourself, sequentially, in a clean pass, and
+>   keep its output separate from your working notes.
+> - Model aliases `opus` / `sonnet` / `haiku` mean "the most capable / the default /
+>   the fastest model available to you". Use the closest you have.
+> - Runtime state lives under `~/.claude/` on every surface; do not create a
+>   second state directory.
 
 # Project Memory Skill
 
 Routes durable lessons to per-project memory and loads them at task start. This skill is the policy layer over local lesson files. Storage is local markdown; this skill controls write rules and read rules.
 
 ## Storage Layout
-$HOME/.Codex/memory/projects/
+$HOME/.claude/memory/projects/
 ├── auto-co/
 │   ├── lessons.md          (active, capped at 500 entries)
 │   └── archived-lessons.md (compressed older entries)
@@ -25,7 +34,7 @@ This skill is the canonical implementation of project detection. Other skills de
 
 Detection order (stop at first match):
 
-1. Check for `.Codex/project-name` file. Search cwd, then walk up parent directories to $HOME. If found, read first line, strip whitespace. That is the project name.
+1. Check for `.claude/project-name` file. Search cwd, then walk up parent directories to $HOME. If found, read first line, strip whitespace. That is the project name.
 
 2. Run `git remote -v 2>/dev/null` in cwd. Inspect remote URLs:
    - Contains `auto-co` (case-insensitive) → project is `auto-co`
@@ -37,7 +46,7 @@ Detection order (stop at first match):
 
 4. Fallback: project is `personal`.
 
-If project name detected via step 1 is not one of [auto-co, margin-invest, personal], log a warning and treat as `personal`. Brandon adds new projects by creating a new directory under `$HOME/.Codex/memory/projects/<new-name>/` and adding lessons.md.
+If project name detected via step 1 is not one of [auto-co, margin-invest, personal], log a warning and treat as `personal`. Brandon adds new projects by creating a new directory under `$HOME/.claude/memory/projects/<new-name>/` and adding lessons.md.
 
 ## Entry Format
 
@@ -102,7 +111,7 @@ by-design concerns: with no ledger, the same by-design call is re-litigated on
 every diff that touches the same code.
 
 ```
-$HOME/.Codex/memory/projects/<ns>/rejected.md
+$HOME/.claude/memory/projects/<ns>/rejected.md
 ```
 
 One entry per line, pipe-delimited, same discipline as `lessons.md`:
@@ -169,12 +178,12 @@ The skill accepts:
 - `session-recall` calls this skill's `search` mode in parallel with episodic-memory queries.
 - `operator-model` reads this skill's archive to detect cross-project patterns (same lesson logged 3+ times across projects → candidate for operator-model update).
 - `skill-curator` reads invocation stats to identify lessons that should become skills.
-- `Codex-md-management` plugin's session-learnings capture should route through this skill for project-scoped lessons.
+- `claude-md-management` plugin's session-learnings capture should route through this skill for project-scoped lessons.
 
 ## Plugin Compatibility
 
 Required: none. This skill works with pure filesystem.
-Enhanced by: `Codex-md-management` (for session-learning capture), `episodic-memory` (for adjacent retrieval), ripgrep (for fast search).
+Enhanced by: `claude-md-management` (for session-learning capture), `episodic-memory` (for adjacent retrieval), ripgrep (for fast search).
 
 ## Hard Constraints
 

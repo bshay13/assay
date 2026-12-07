@@ -7,6 +7,15 @@ description: "Migrated source command `context`"
 
 Use this skill when the user asks to run the migrated source command `context`.
 
+> **Codex notes (generated; edit the `.claude/` source, not this file).**
+> - Where this document says to dispatch a subagent or use the Agent tool, Codex
+>   has no equivalent: run that step yourself, sequentially, in a clean pass, and
+>   keep its output separate from your working notes.
+> - Model aliases `opus` / `sonnet` / `haiku` mean "the most capable / the default /
+>   the fastest model available to you". Use the closest you have.
+> - Runtime state lives under `~/.claude/` on every surface; do not create a
+>   second state directory.
+
 ## Command Template
 
 # /context — Ubiquitous Language
@@ -16,7 +25,7 @@ Entry point for the `context-glossary` skill. Owns two artifacts that live in th
 - **`CONTEXT.md`** — the glossary. What this project's words mean. `/assay` Step 2 loads it on every run.
 - **`docs/adr/NNNN-<slug>.md`** — decision records. Why a choice was made, and what lost.
 
-Both paths are per-install; read them from `~/.Codex/assay.config.json` via `scripts/assay_config.py`, never hardcoded.
+Both paths are per-install; read them from `~/.claude/assay.config.json` via `scripts/assay_config.py`, never hardcoded.
 
 ## Invocation
 

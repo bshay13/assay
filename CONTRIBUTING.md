@@ -10,7 +10,7 @@ The plugin itself has no runtime dependencies. The Python toolchain exists only
 to run the structure tests. You need [uv](https://docs.astral.sh/uv/).
 
 ```bash
-git clone https://github.com/shadybad/assay.git
+git clone https://github.com/bshay13/assay.git
 cd assay
 uv sync
 ```
@@ -54,3 +54,14 @@ inconsistent before CI does.
 
 This repo is developed with its own pipeline — changes ship through `/assay`,
 which runs the same lint/test/judge gates described above before any commit.
+
+## Editing skills and commands
+
+Edit `.claude/` only. `.agents/skills/` (the ChatGPT/Codex surface) is generated;
+after any change under `.claude/skills` or `.claude/commands` run:
+
+```bash
+python3 scripts/build_codex_surface.py
+```
+
+CI fails if the generated copy is stale.

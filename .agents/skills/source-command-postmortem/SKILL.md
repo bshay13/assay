@@ -7,6 +7,15 @@ description: "Migrated source command `postmortem`"
 
 Use this skill when the user asks to run the migrated source command `postmortem`.
 
+> **Codex notes (generated; edit the `.claude/` source, not this file).**
+> - Where this document says to dispatch a subagent or use the Agent tool, Codex
+>   has no equivalent: run that step yourself, sequentially, in a clean pass, and
+>   keep its output separate from your working notes.
+> - Model aliases `opus` / `sonnet` / `haiku` mean "the most capable / the default /
+>   the fastest model available to you". Use the closest you have.
+> - Runtime state lives under `~/.claude/` on every surface; do not create a
+>   second state directory.
+
 ## Command Template
 
 # /postmortem — Failure Capture Loop
@@ -25,9 +34,9 @@ For automatic invocation from /assay's halt paths, the orchestrator calls the sk
 
 | Flag | Effect |
 |------|--------|
-| `--auto` | Run in /assay-driven mode. Skips the 5-question interview, pulls context from the most recent halted session-state file under `$HOME/.Codex/memory/sessions/`. |
+| `--auto` | Run in /assay-driven mode. Skips the 5-question interview, pulls context from the most recent halted session-state file under `$HOME/.claude/memory/sessions/`. |
 | `--from-session=<session-id>` | Use a specific older session as the failure source. Useful for retroactive postmortems on earlier work. |
-| `--skip` | Record a deliberate skip into `$HOME/.Codex/memory/global/postmortem-skipped-log.md` with a one-line reason. Useful when the failure was already documented elsewhere or has no actionable lesson. |
+| `--skip` | Record a deliberate skip into `$HOME/.claude/memory/global/postmortem-skipped-log.md` with a one-line reason. Useful when the failure was already documented elsewhere or has no actionable lesson. |
 
 If a freeform note is provided as the first positional argument, it seeds the "root cause" prompt — the skill will still ask the follow-up routing questions but starts with the user's framing rather than a blank.
 

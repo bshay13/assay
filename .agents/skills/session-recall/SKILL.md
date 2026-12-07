@@ -1,14 +1,23 @@
 ---
 name: session-recall
-description: Searches past sessions and project lessons for relevant prior context. Wraps the episodic-memory MCP plugin as primary backend and falls back to ripgrep across local memory if MCP is unavailable. Use when Brandon asks "have we done X before", "what did we decide about Y", "remind me how we handled Z", or "continue where we left off". Also invoke automatically when starting a task that smells familiar — pattern match against project-memory lessons and session transcripts. Returns top 3-5 matches with date, project context, and relevant excerpt. Searches in parallel across episodic-memory MCP, project lessons via project-memory skill, and session transcripts in $HOME/.Codex/memory/sessions/. Combines and deduplicates results by semantic similarity. Garbage collects session transcripts older than 90 days unless tagged keep.
+description: Searches past sessions and project lessons for relevant prior context. Wraps the episodic-memory MCP plugin as primary backend and falls back to ripgrep across local memory if MCP is unavailable. Use when Brandon asks "have we done X before", "what did we decide about Y", "remind me how we handled Z", or "continue where we left off". Also invoke automatically when starting a task that smells familiar — pattern match against project-memory lessons and session transcripts. Returns top 3-5 matches with date, project context, and relevant excerpt. Searches in parallel across episodic-memory MCP, project lessons via project-memory skill, and session transcripts in $HOME/.claude/memory/sessions/. Combines and deduplicates results by semantic similarity. Garbage collects session transcripts older than 90 days unless tagged keep.
 ---
+
+> **Codex notes (generated; edit the `.claude/` source, not this file).**
+> - Where this document says to dispatch a subagent or use the Agent tool, Codex
+>   has no equivalent: run that step yourself, sequentially, in a clean pass, and
+>   keep its output separate from your working notes.
+> - Model aliases `opus` / `sonnet` / `haiku` mean "the most capable / the default /
+>   the fastest model available to you". Use the closest you have.
+> - Runtime state lives under `~/.claude/` on every surface; do not create a
+>   second state directory.
 
 # Session Recall Skill
 
 Searches across past sessions and lessons to surface relevant prior context. This skill wraps `episodic-memory` MCP rather than duplicating it.
 
 ## Storage Layout
-$HOME/.Codex/memory/sessions/
+$HOME/.claude/memory/sessions/
 ├── 2026-05-16-a1b2c3/
 │   ├── transcript.md
 │   ├── metadata.json
@@ -16,7 +25,7 @@ $HOME/.Codex/memory/sessions/
 ├── 2026-05-15-d4e5f6/
 │   └── ...
 
-$HOME/.Codex/memory/projects/<ns>/specs/
+$HOME/.claude/memory/projects/<ns>/specs/
 ├── <spec-id>.md      # YAML frontmatter + 7 sections (from spec-builder)
 ├── _index.md         # table of all specs in namespace
 └── ...
@@ -27,7 +36,7 @@ Plus the `episodic-memory` MCP plugin's internal storage (which we do not touch 
 
 1. **`episodic-memory` MCP** (primary). Query via its standard search interface. Faster, semantic, already indexed.
 2. **`project-memory` skill** (secondary). Calls project-memory's `search` mode on the current project's lessons.md plus archives.
-3. **Spec library** (tertiary). Ripgrep over `$HOME/.Codex/memory/projects/<ns>/specs/*.md` for the current namespace. Surfaces prior specs matching the query — critical for the "have I scoped this before" lookup that `spec-builder` Step 3 relies on.
+3. **Spec library** (tertiary). Ripgrep over `$HOME/.claude/memory/projects/<ns>/specs/*.md` for the current namespace. Surfaces prior specs matching the query — critical for the "have I scoped this before" lookup that `spec-builder` Step 3 relies on.
 4. **Ripgrep over session transcripts** (fallback). Used if MCP is unavailable or returns empty.
 
 ## Trigger Patterns
@@ -55,8 +64,8 @@ When invoked:
 
 For `episodic-memory` MCP: use semantic search via the MCP's search tool.
 For `project-memory`: pass query as the search string.
-For spec library: `rg -i --max-count=3 -C 3 "<query>" $HOME/.Codex/memory/projects/<ns>/specs/`. Extract `spec-id` and `status` from each match's frontmatter and surface as part of the result.
-For ripgrep fallback: `rg -i --max-count=3 -C 3 "<query>" $HOME/.Codex/memory/sessions/`
+For spec library: `rg -i --max-count=3 -C 3 "<query>" $HOME/.claude/memory/projects/<ns>/specs/`. Extract `spec-id` and `status` from each match's frontmatter and surface as part of the result.
+For ripgrep fallback: `rg -i --max-count=3 -C 3 "<query>" $HOME/.claude/memory/sessions/`
 
 ## Result Aggregation
 
@@ -104,9 +113,9 @@ Brandon can invoke directly with a slash command (defined elsewhere in `/recall`
 
 ## Session Lifecycle
 
-Every Codex session that uses `/assay` saves a transcript:
+Every Claude Code session that uses `/assay` saves a transcript:
 
-1. Session directory: `$HOME/.Codex/memory/sessions/<YYYY-MM-DD>-<short-id>/`
+1. Session directory: `$HOME/.claude/memory/sessions/<YYYY-MM-DD>-<short-id>/`
 2. `transcript.md` — task description, plan, executed steps, outcomes, lessons logged.
 3. `metadata.json` — `{"project": "<name>", "tags": [...], "duration_seconds": N, "ship_verdict": "..."}`.
 4. `tags` — newline-delimited tags for fast ripgrep.
@@ -120,7 +129,7 @@ Run weekly (triggered by `skill-curator`):
 1. List sessions older than 90 days.
 2. For each, check `metadata.json` for `keep: true` or `tags` containing `keep`.
 3. If not marked keep, delete the session directory.
-4. If marked keep, archive to `$HOME/.Codex/memory/sessions/_archive/<year>/<month>/`.
+4. If marked keep, archive to `$HOME/.claude/memory/sessions/_archive/<year>/<month>/`.
 5. Notify `episodic-memory` MCP to reindex.
 
 NEVER delete sessions that contain blocking concerns from judge-panel reviews — those are forensic value. Tag them `keep` automatically when the panel returns BLOCK.

@@ -7,6 +7,15 @@ description: "Migrated source command `to-tickets`"
 
 Use this skill when the user asks to run the migrated source command `to-tickets`.
 
+> **Codex notes (generated; edit the `.claude/` source, not this file).**
+> - Where this document says to dispatch a subagent or use the Agent tool, Codex
+>   has no equivalent: run that step yourself, sequentially, in a clean pass, and
+>   keep its output separate from your working notes.
+> - Model aliases `opus` / `sonnet` / `haiku` mean "the most capable / the default /
+>   the fastest model available to you". Use the closest you have.
+> - Runtime state lives under `~/.claude/` on every surface; do not create a
+>   second state directory.
+
 ## Command Template
 
 # /to-tickets — Vertical Slices as a DAG
@@ -91,10 +100,10 @@ Nothing is written until you accept the set.
 
 ## Where tickets live
 
-`tickets.backend` in `~/.Codex/assay.config.json`:
+`tickets.backend` in `~/.claude/assay.config.json`:
 
 - `repo-files` (default) — `<repo>/docs/tickets/`, versioned with the code they describe.
-- `memory-dir` — `~/.Codex/memory/projects/<ns>/tickets/`, out of the repo.
+- `memory-dir` — `~/.claude/memory/projects/<ns>/tickets/`, out of the repo.
 
 `_board.md` is regenerated from the ticket files, never hand-edited, so an edited ticket cannot desync the board.
 

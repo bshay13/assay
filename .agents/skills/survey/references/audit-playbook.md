@@ -166,7 +166,7 @@ mandatory "what this makes worse" section. What is left for this playbook:
   taxes every future ticket in the repo.
 - Onboarding friction: setup steps that are wrong, undocumented required env
   vars, no `.env.example`.
-- Missing `CLAUDE.md`/`AGENTS.md` — high leverage in a repo where agents
+- Missing `AGENTS.md`/`AGENTS.md` — high leverage in a repo where agents
   execute the work.
 - Error messages and logging: unstructured logs, missing correlation ids,
   debugging that requires editing code.

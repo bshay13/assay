@@ -3,6 +3,15 @@ name: postmortem
 description: Captures failure context when /assay aborts, blocks, or hits an uncovered gate, and routes the resulting lessons to project-memory, operator-model, and optionally Notion. Closes the asymmetry where /assay Step 12 only learns from successful commits. Use when /assay aborts at any step (auto-trigger), when Brandon invokes /postmortem manually after a failed attempt, when a judge-panel returns block, when done-gate halts the pipeline, or when Brandon explicitly says "we should learn from that miss". Append-only. Always asks Brandon to confirm each route (lessons, operator-model, Notion) before writing. Never logs to operator-model without diff preview. Never pushes to Notion without explicit per-push approval. Recovers cleanly from partial state.
 ---
 
+> **Codex notes (generated; edit the `.claude/` source, not this file).**
+> - Where this document says to dispatch a subagent or use the Agent tool, Codex
+>   has no equivalent: run that step yourself, sequentially, in a clean pass, and
+>   keep its output separate from your working notes.
+> - Model aliases `opus` / `sonnet` / `haiku` mean "the most capable / the default /
+>   the fastest model available to you". Use the closest you have.
+> - Runtime state lives under `~/.claude/` on every surface; do not create a
+>   second state directory.
+
 # Postmortem Skill
 
 Captures failure context and routes lessons. The asymmetric counterpart to project-memory's success-path capture. /assay learns from green commits at Step 12; this skill learns from red exits at any step.
@@ -82,12 +91,12 @@ The `postmortem` and `failure` tags make these entries findable for future retro
 
 ### Route 2: Operator Model (operator-model)
 
-**Proposed when the lesson is about Brandon's preferences, Codex's behavior, or a recurring pattern.**
+**Proposed when the lesson is about Brandon's preferences, Claude's behavior, or a recurring pattern.**
 
 Signals that a postmortem should update operator-model:
-- The failure was caused by Codex making an assumption Brandon would not have made.
+- The failure was caused by Claude making an assumption Brandon would not have made.
 - Brandon corrected the same pattern earlier in the session.
-- The root cause names a habit ("I keep skipping X", "Codex keeps doing Y").
+- The root cause names a habit ("I keep skipping X", "Claude keeps doing Y").
 - The change going forward is phrased as a rule for future sessions, not a one-off fix.
 
 Invoke `operator-model diff_preview` with the proposed entry. Brandon confirms before write. Source is `inferred` (postmortems are interpretations, not explicit statements) unless Brandon explicitly states the preference in step 4 of manual mode — then `explicit`.
@@ -132,7 +141,7 @@ When /assay hands off to postmortem skill on abort:
    1. Why did it fail, in your read? (1-2 sentences)
    2. What should change? (lesson / operator-model / skill / infra / nothing / multiple)
    ```
-3. Wait for Brandon's response. If Brandon types `skip`, exit cleanly — no postmortem written, but log to `$HOME/.Codex/memory/global/postmortem-skipped-log.md` so skill-curator can detect chronic skipping.
+3. Wait for Brandon's response. If Brandon types `skip`, exit cleanly — no postmortem written, but log to `$HOME/.claude/memory/global/postmortem-skipped-log.md` so skill-curator can detect chronic skipping.
 4. For each route Brandon selected, generate the proposed change and show diff preview.
 5. Brandon confirms per route. Defaults: lesson `yes`, operator-model `ask`, skill `propose-only`, Notion `ask`.
 6. Write approved routes. Return summary.
@@ -167,7 +176,7 @@ The skill's auto-mode flow handles all of these uniformly. The pass-through cont
 ## State and Storage
 
 - Postmortem records do not get their own file. They live as entries inside the project's `lessons.md` (Route 1), inside `operator-model.md` (Route 2 if approved), and optionally in Notion (Route 4 if approved).
-- Skipped postmortems append a one-liner to `$HOME/.Codex/memory/global/postmortem-skipped-log.md` with format `<ISO-timestamp> | <failure_step> | <reason if Brandon gave one>`.
+- Skipped postmortems append a one-liner to `$HOME/.claude/memory/global/postmortem-skipped-log.md` with format `<ISO-timestamp> | <failure_step> | <reason if Brandon gave one>`.
 - The session state file written by /assay at interrupt time already contains the failure context. Postmortem skill reads from that file when invoked in auto mode, so Brandon can resume `/assay resume` and the postmortem can still fire after the fact if he chooses.
 
 ## Skipped Postmortem Tracking
@@ -185,7 +194,7 @@ Modes:
 ## Integration with Other Skills
 
 - **project-memory** — postmortem is the primary writer of `postmortem,failure`-tagged entries. project-memory's read rules treat these the same as any other lesson.
-- **operator-model** — postmortem proposes diffs to operator-model when the lesson is about Brandon or Codex behavior. operator-model's diff_preview is mandatory before any write.
+- **operator-model** — postmortem proposes diffs to operator-model when the lesson is about Brandon or Claude behavior. operator-model's diff_preview is mandatory before any write.
 - **notion-bridge** — postmortem hands off team-relevant findings. notion-bridge's sanitize check and explicit-yes rule apply.
 - **session-recall** — past postmortems are searchable via session-recall's standard query interface (they live in lessons.md).
 - **skill-curator** — reads postmortem-skipped-log for tuning signals. Picks up skill-description suggestions from Route 3.
@@ -196,11 +205,11 @@ Modes:
 Required: none. Works with pure filesystem.
 
 Enhanced by:
-- `notion@Codex-plugins-official` — Route 4 push target.
+- `notion@claude-plugins-official` — Route 4 push target.
 - `private-journal-mcp@superpowers-marketplace` — Brandon can journal reflections separately; postmortem does not write here.
 - `episodic-memory@superpowers-marketplace` — past postmortems become recall hits.
 
-If notion plugin or MCP is missing, Route 4 degrades to "save to a local file at $HOME/.Codex/memory/global/notion-pending/<date>-postmortem.md" and prompts Brandon to push later.
+If notion plugin or MCP is missing, Route 4 degrades to "save to a local file at $HOME/.claude/memory/global/notion-pending/<date>-postmortem.md" and prompts Brandon to push later.
 
 ## Hard Constraints
 
