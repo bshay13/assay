@@ -187,6 +187,14 @@ enforcing prose has no failure signal. Turn it on per clone:
 git config core.hooksPath hooks/git
 ```
 
+To guard a different repo with this clone, point that repo at the hook by absolute
+path. The gate runs the scripts that sit next to the hook, so the target repo needs
+nothing copied into it:
+
+```bash
+git config core.hooksPath /path/to/assay/hooks/git
+```
+
 The hook refuses a commit whose staged diff looks security-relevant and whose
 judge receipt carries no security verdict. It runs its own detector over the
 diff and never trusts the pipeline's tag output, so it still works when that

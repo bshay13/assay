@@ -41,6 +41,15 @@ escape() {
 
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || { escape; exit 1; }
 
+# Run the scripts that ship next to this hook, not ones in the repo being
+# committed. That lets one clone of assay guard any repo
+# (`git config core.hooksPath /path/to/assay/hooks/git`) and keeps the gate's
+# code out of reach of the changes it is judging. Fall back to the repo's own
+# scripts/ for installs that copied the hook without the rest.
+HERE=$(cd "$(dirname "$0")" 2>/dev/null && pwd)
+SCRIPTS="$HERE/../../scripts"
+[ -f "$SCRIPTS/check_mandatory_judges.py" ] || SCRIPTS="$ROOT/scripts"
+
 # The scripts need Python 3.11+ (datetime.UTC, zip(strict=)). Stock macOS ships
 # 3.9 as python3, which would crash every commit with a misleading message, so
 # pick the first interpreter that is new enough instead of trusting python3.
@@ -54,7 +63,7 @@ for cand in python3.13 python3.12 python3.11 python3; do
 done
 [ -n "$PY" ] || { escape; exit 1; }
 
-"$PY" "$ROOT/scripts/check_mandatory_judges.py" "$1"
+"$PY" "$SCRIPTS/check_mandatory_judges.py" "$1"
 status=$?
 [ $status -eq 0 ] && exit 0
 [ $status -eq 1 ] && exit 1
