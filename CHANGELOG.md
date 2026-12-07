@@ -152,6 +152,7 @@ executor must be self-contained.
 - 7 commands (`/assay`, `/spec`, `/postmortem`, `/morning`, `/eod`, `/weekly`,
   `/cross-learn`), 12 skills, and 3 proposal-surfacing hooks.
 
-[Unreleased]: https://github.com/shadybad/assay/compare/v0.1.1...HEAD
-[0.1.1]: https://github.com/shadybad/assay/compare/v0.1.0...v0.1.1
-[0.1.0]: https://github.com/shadybad/assay/releases/tag/v0.1.0
+[Unreleased]: https://github.com/bshay13/assay/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/bshay13/assay/compare/v0.1.1...v0.2.0
+[0.1.1]: https://github.com/bshay13/assay/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/bshay13/assay/releases/tag/v0.1.0

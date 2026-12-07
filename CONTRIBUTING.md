@@ -10,7 +10,7 @@ The plugin itself has no runtime dependencies. The Python toolchain exists only
 to run the structure tests. You need [uv](https://docs.astral.sh/uv/).
 
 ```bash
-git clone https://github.com/shadybad/assay.git
+git clone https://github.com/bshay13/assay.git
 cd assay
 uv sync
 ```

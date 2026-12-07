@@ -1,13 +1,13 @@
 # Assay
 
-[![CI](https://github.com/shadybad/assay/actions/workflows/ci.yml/badge.svg)](https://github.com/shadybad/assay/actions/workflows/ci.yml)
+[![CI](https://github.com/bshay13/assay/actions/workflows/ci.yml/badge.svg)](https://github.com/bshay13/assay/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![Python 3.13](https://img.shields.io/badge/python-3.13-blue.svg)](./.python-version)
 [![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-8A2BE2.svg)](https://claude.ai/code)
 
 Assay — a delivery lifecycle that assays AI-generated code before it merges. Grill → PRD → vertical slices → TDD execution → 29-judge panel → done-gate → engineer-in-the-loop commit → hands-on QA → captured lessons.
 
-> Status: v0.1.1 — extracted from a personal config and hardened with a structure test suite + CI. Works as-is. Names and project namespaces are pre-set for the original author; see [CONFIG.md](./CONFIG.md) to personalize.
+> Status: v0.2.0 — extracted from a personal config and hardened with a structure test suite + CI. Works as-is. Names and project namespaces are pre-set for the original author; see [CONFIG.md](./CONFIG.md) to personalize.
 
 ## Why
 
@@ -152,13 +152,13 @@ interface; the Claude Code `/assay` slash command is documented below.
 ### Option A — local plugin (immediate)
 
 ```bash
-git clone https://github.com/shadybad/assay.git ~/.claude/plugins/local/assay
+git clone https://github.com/bshay13/assay.git ~/.claude/plugins/local/assay
 ```
 
 Or symlink from anywhere:
 
 ```bash
-git clone https://github.com/shadybad/assay.git ~/repos/assay
+git clone https://github.com/bshay13/assay.git ~/repos/assay
 mkdir -p ~/.claude/plugins/local
 ln -s ~/repos/assay ~/.claude/plugins/local/assay
 ```
@@ -170,7 +170,7 @@ Restart Claude Code. `/assay` should now be available.
 If you don't want the plugin layer:
 
 ```bash
-git clone https://github.com/shadybad/assay.git /tmp/assay
+git clone https://github.com/bshay13/assay.git /tmp/assay
 cp -i /tmp/assay/.claude/commands/*.md ~/.claude/commands/
 cp -ri /tmp/assay/.claude/skills/* ~/.claude/skills/
 ```
