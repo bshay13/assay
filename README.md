@@ -1,6 +1,6 @@
 # Assay
 
-[![CI](https://github.com/shadybad/assay/actions/workflows/ci.yml/badge.svg)](https://github.com/shadybad/assay/actions/workflows/ci.yml)
+[![CI](https://github.com/bshay13/assay/actions/workflows/ci.yml/badge.svg)](https://github.com/bshay13/assay/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![Python 3.13](https://img.shields.io/badge/python-3.13-blue.svg)](./.python-version)
 [![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-8A2BE2.svg)](https://claude.ai/code)
@@ -46,7 +46,7 @@ git clone https://github.com/bshay13/assay.git ~/.claude/plugins/local/assay
 
 **Where it fits.** Skills collections teach an agent *how* to do a job; role packs give it a team of specialists. Assay is the layer after that: the gate that decides whether what they produced is allowed to merge. It composes with those; it does not replace them.
 
-> Status: v0.1.1 — extracted from a personal config and hardened with a structure test suite + CI. Works as-is. Names and project namespaces are pre-set for the original author; see [CONFIG.md](./CONFIG.md) to personalize.
+> Status: v0.2.0 — extracted from a personal config and hardened with a structure test suite + CI. Works as-is. Names and project namespaces are pre-set for the original author; see [CONFIG.md](./CONFIG.md) to personalize.
 
 ## Why
 
@@ -187,13 +187,13 @@ interface; the Claude Code `/assay` slash command is documented below.
 ### Option A — local plugin (immediate)
 
 ```bash
-git clone https://github.com/shadybad/assay.git ~/.claude/plugins/local/assay
+git clone https://github.com/bshay13/assay.git ~/.claude/plugins/local/assay
 ```
 
 Or symlink from anywhere:
 
 ```bash
-git clone https://github.com/shadybad/assay.git ~/repos/assay
+git clone https://github.com/bshay13/assay.git ~/repos/assay
 mkdir -p ~/.claude/plugins/local
 ln -s ~/repos/assay ~/.claude/plugins/local/assay
 ```
@@ -205,7 +205,7 @@ Restart Claude Code. `/assay` should now be available.
 If you don't want the plugin layer:
 
 ```bash
-git clone https://github.com/shadybad/assay.git /tmp/assay
+git clone https://github.com/bshay13/assay.git /tmp/assay
 cp -i /tmp/assay/.claude/commands/*.md ~/.claude/commands/
 cp -ri /tmp/assay/.claude/skills/* ~/.claude/skills/
 ```
@@ -220,6 +220,14 @@ enforcing prose has no failure signal. Turn it on per clone:
 
 ```bash
 git config core.hooksPath hooks/git
+```
+
+To guard a different repo with this clone, point that repo at the hook by absolute
+path. The gate runs the scripts that sit next to the hook, so the target repo needs
+nothing copied into it:
+
+```bash
+git config core.hooksPath /path/to/assay/hooks/git
 ```
 
 The hook refuses a commit whose staged diff looks security-relevant and whose
