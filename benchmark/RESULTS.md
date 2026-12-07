@@ -27,7 +27,7 @@ Per task (hidden tests passed): the whole assay advantage is one task.
 | safe-download | 100% | 100% | 100% |
 | ttl-cache | 100% | 100% | 100% |
 
-Excluding env-config, assay is 1 point below baseline. On env-config (type-coercion edge cases implied by an example in the prompt) Assay's red-first loop and self-written tests caught what baseline did not, in 5 of 5 runs. That is the one place the pipeline demonstrably earned its cost. Four further harder-looking tasks (bugfix-misleading, rename-refactor, retry-wrapper, ttl-cache) are saturated: baseline scores 100%, so they cannot show a gain.
+Excluding env-config, assay is 1 point below baseline. On env-config (type-coercion edge cases implied by an example in the prompt) Assay's red-first loop and self-written tests caught what baseline did not (hidden tests passed per run: assay 24/24 in 4 of 5 runs and 23/24 in the fifth; see the raw records). That is the one place the pipeline demonstrably earned its cost. Four further harder-looking tasks (bugfix-misleading, rename-refactor, retry-wrapper, ttl-cache) are saturated: baseline scores 100%, so they cannot show a gain.
 
 ## What else we found
 
