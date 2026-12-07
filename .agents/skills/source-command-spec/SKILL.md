@@ -7,6 +7,15 @@ description: "Migrated source command `spec`"
 
 Use this skill when the user asks to run the migrated source command `spec`.
 
+> **Codex notes (generated; edit the `.claude/` source, not this file).**
+> - Where this document says to dispatch a subagent or use the Agent tool, Codex
+>   has no equivalent: run that step yourself, sequentially, in a clean pass, and
+>   keep its output separate from your working notes.
+> - Model aliases `opus` / `sonnet` / `haiku` mean "the most capable / the default /
+>   the fastest model available to you". Use the closest you have.
+> - Runtime state lives under `~/.claude/` on every surface; do not create a
+>   second state directory.
+
 ## Command Template
 
 # /spec — Scoping Gate
@@ -32,24 +41,24 @@ Entry point for the `spec-builder` skill. Sits one level upstream of `/assay`. R
 
 ## Behavior
 
-Delegates fully to the `spec-builder` skill at `$HOME/.Codex/skills/spec-builder/SKILL.md`. See that file for the 9-step pipeline and the grill protocol.
+Delegates fully to the `spec-builder` skill at `$HOME/.claude/skills/spec-builder/SKILL.md`. See that file for the 9-step pipeline and the grill protocol.
 
 Summary:
 1. **PARSE** — detect mode (new / list / show / approve / revise) and flags.
-2. **DETECT NAMESPACE** — `.Codex/project-name` → git remote → cwd → personal. `margin_invest/` and `margin-invest-backtest/` both map to `margin-invest`.
+2. **DETECT NAMESPACE** — `.claude/project-name` → git remote → cwd → personal. `margin_invest/` and `margin-invest-backtest/` both map to `margin-invest`.
 3. **LOAD CONTEXT** — operator-model + project-memory + session-recall in parallel. If a similar prior spec exists, surface it and offer to revise instead of duplicating.
 4. **FRAME** — 3-5 alternative framings of the goal, not solutions. Brandon picks one; it becomes what the grill attacks. Skipped with `--quick`.
 5. **GRILL** — the heart of it. One question at a time, each with a recommended answer Brandon can accept with `y`. Minimum 8 questions, target 12-20. Pushes on retroactivity, boundaries, failure at 3am, migration, observability, concurrency, reversal, every unpinned number, vocabulary, and testing seams. Exits only when no section needs guessing, the edge cases can be stated back and agreed, and the last three questions found nothing new. Ends with a 5-bullet "here's what I heard" summary before anything is written.
 6. **SYNTHESIZE** — generate spec markdown with auto-filled frontmatter. Spec-id is `<kebab-slug>-<YYYY-MM-DD>`; collisions append `-2`, `-3`.
 7. **SHOW + APPROVE** — print the spec and ask: `approve` / `draft` / `revise` / `abort`. Default is `draft`. Status only flips to `approved` on explicit `approve`.
-8. **WRITE** — save to `$HOME/.Codex/memory/projects/<ns>/specs/<spec-id>.md`. Append row to `_index.md`.
+8. **WRITE** — save to `$HOME/.claude/memory/projects/<ns>/specs/<spec-id>.md`. Append row to `_index.md`.
 9. **NEXT** — print `/assay <spec-id>` if approved, else `/spec approve <spec-id>`.
 
 ## Spec file location
 
 ```
-$HOME/.Codex/memory/projects/<ns>/specs/<spec-id>.md
-$HOME/.Codex/memory/projects/<ns>/specs/_index.md   # table of all specs in namespace
+$HOME/.claude/memory/projects/<ns>/specs/<spec-id>.md
+$HOME/.claude/memory/projects/<ns>/specs/_index.md   # table of all specs in namespace
 ```
 
 Namespaces: `auto-co`, `margin-invest`, `personal`. Per project AGENTS.md, both `margin_invest/` and `margin-invest-backtest/` map to `margin-invest`.
@@ -118,7 +127,7 @@ Rule of thumb: if the task description is under 8 words AND has no measurable ou
 ## Standing findings as grill evidence
 
 Before the first question, load any pending findings from `/survey` that touch
-the subsystem this goal names — `$HOME/.Codex/memory/projects/<ns>/findings/`,
+the subsystem this goal names — `$HOME/.claude/memory/projects/<ns>/findings/`,
 `status: pending`. They are evidence the grill would otherwise have to ask for:
 a finding already carries `file:line`, a concrete impact, an effort estimate,
 and often a seam.

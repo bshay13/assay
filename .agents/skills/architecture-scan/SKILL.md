@@ -3,6 +3,15 @@ name: architecture-scan
 description: Scans a repository for shallow, highly-coupled file clusters and proposes extracting them into deep modules — narrow interfaces hiding substantial implementation. Agents are unusually sensitive to this: a sprawl of tiny files that export everything forces an agent to hold a large fragile dependency graph in context, which is exactly how context gets exhausted and bugs get written. Use when Brandon types /architecture, when a /assay run keeps touching the same six files for unrelated reasons, when a subagent reports it could not scope a change without reading half the repo, or every few days as entropy control. Proposal-only — never refactors on its own.
 ---
 
+> **Codex notes (generated; edit the `.claude/` source, not this file).**
+> - Where this document says to dispatch a subagent or use the Agent tool, Codex
+>   has no equivalent: run that step yourself, sequentially, in a clean pass, and
+>   keep its output separate from your working notes.
+> - Model aliases `opus` / `sonnet` / `haiku` mean "the most capable / the default /
+>   the fastest model available to you". Use the closest you have.
+> - Runtime state lives under `~/.claude/` on every surface; do not create a
+>   second state directory.
+
 # architecture-scan
 
 An agent's effective intelligence in a codebase is bounded by how much of that

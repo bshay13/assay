@@ -1,17 +1,26 @@
 ---
 name: "source-command-cross-learn"
-description: "Scan lessons.md across all 3 project namespaces (auto-co, margin-invest, personal), cluster recurring patterns, and propose system-level updates — new skills, AGENTS.md rules, or operator-model entries. Closes the gap where a lesson learned in one project stays trapped there. Read-only on inputs; all outputs are proposals to _proposed/ requiring Brandon approval. Run on demand or when any project's lessons.md crosses 20+ entries."
+description: "Migrated source command `cross-learn`"
 ---
 
 # source-command-cross-learn
 
 Use this skill when the user asks to run the migrated source command `cross-learn`.
 
+> **Codex notes (generated; edit the `.claude/` source, not this file).**
+> - Where this document says to dispatch a subagent or use the Agent tool, Codex
+>   has no equivalent: run that step yourself, sequentially, in a clean pass, and
+>   keep its output separate from your working notes.
+> - Model aliases `opus` / `sonnet` / `haiku` mean "the most capable / the default /
+>   the fastest model available to you". Use the closest you have.
+> - Runtime state lives under `~/.claude/` on every surface; do not create a
+>   second state directory.
+
 ## Command Template
 
 # /cross-learn — Cross-Project Lesson Federation
 
-Scans `$HOME/.Codex/memory/projects/<ns>/lessons.md` for recurring patterns across namespaces and proposes promotion to system-level: new skill, global AGENTS.md rule, or operator-model entry. Federation, not duplication — never edits the source lessons files except to tag federated entries.
+Scans `$HOME/.claude/memory/projects/<ns>/lessons.md` for recurring patterns across namespaces and proposes promotion to system-level: new skill, global AGENTS.md rule, or operator-model entry. Federation, not duplication — never edits the source lessons files except to tag federated entries.
 
 Companion to `skill-curator` (which works on skill files) and `operator-model` (which works on Brandon's preferences). This works on lessons.
 
@@ -31,7 +40,7 @@ Cluster qualification: ≥ `min-cluster` entries AND spans ≥ 2 distinct projec
 ### Step 1: LOAD
 
 For each project in scope:
-- Read `$HOME/.Codex/memory/projects/<project>/lessons.md`.
+- Read `$HOME/.claude/memory/projects/<project>/lessons.md`.
 - Parse entries (one per line, pipe-delimited per project-memory skill: `<ISO-timestamp> | <task-summary> | <lesson> | <tags>`).
 - Skip entries whose tags contain `federated:*` (already promoted — see project-memory `exclude_federated` rule).
 - Skip empty files. Skip files where last entry is older than `--since` if set.
@@ -62,10 +71,10 @@ For each surviving cluster, decide proposal type using this priority:
 
 | Pattern shape | Proposal type | Output path |
 |---------------|---------------|-------------|
-| Multi-step operational sequence (≥3 steps implied, reusable workflow) | **New skill** | `$HOME/.Codex/skills/_proposed/<slug>/SKILL.md` |
-| Constraint applicable across all projects (do X / never Y at the system level) | **AGENTS.md rule** | `$HOME/.Codex/skills/_proposed/_claude-md/<date>-<slug>.md` |
-| Brandon-preference signal (style, tooling, communication, decision pattern) | **Operator-model entry** | `$HOME/.Codex/skills/_proposed/_operator-model/<date>-<slug>.md` |
-| Cross-cutting code/diff pattern (anti-pattern that hookify could enforce) | **Hookify rule proposal** | `$HOME/.Codex/skills/_proposed/_hookify/<date>-<slug>.md` |
+| Multi-step operational sequence (≥3 steps implied, reusable workflow) | **New skill** | `$HOME/.claude/skills/_proposed/<slug>/SKILL.md` |
+| Constraint applicable across all projects (do X / never Y at the system level) | **AGENTS.md rule** | `$HOME/.claude/skills/_proposed/_claude-md/<date>-<slug>.md` |
+| Brandon-preference signal (style, tooling, communication, decision pattern) | **Operator-model entry** | `$HOME/.claude/skills/_proposed/_operator-model/<date>-<slug>.md` |
+| Cross-cutting code/diff pattern (anti-pattern that hookify could enforce) | **Hookify rule proposal** | `$HOME/.claude/skills/_proposed/_hookify/<date>-<slug>.md` |
 | Ambiguous | Present all candidate types to Brandon, let him pick. |
 
 Each proposal file must contain:
@@ -86,7 +95,7 @@ Source: <first 2 quotes truncated>
 Actions: (p)romote / (r)efine / (s)kip / (d)efer
 ```
 
-- **promote** → move proposal file to its target location (skill → `~/.Codex/skills/<slug>/`, AGENTS.md → append diff to `~/.Codex/AGENTS.md` after showing diff, operator-model → invoke `operator-model` skill with the proposed entry, hookify → leave in `_proposed/_hookify/` for hookify plugin to pick up).
+- **promote** → move proposal file to its target location (skill → `~/.claude/skills/<slug>/`, AGENTS.md → append diff to `~/.claude/AGENTS.md` after showing diff, operator-model → invoke `operator-model` skill with the proposed entry, hookify → leave in `_proposed/_hookify/` for hookify plugin to pick up).
 - **refine** → Brandon edits text inline, then re-prompt.
 - **skip** → leave file in `_proposed/`, marked rejected with date.
 - **defer** → leave file in `_proposed/`, no mark — Brandon revisits later.
@@ -135,7 +144,7 @@ Next: review _proposed/ at your convenience; rerun /cross-learn after ~10 more l
 | Project dir missing | Skip that project, note in report. |
 | `lessons.md` empty | Skip silently. |
 | `_proposed/` dir missing | Create it. |
-| Brandon types stop mid-loop | Save remaining clusters to `~/.Codex/memory/sessions/<id>/cross-learn-pending.md`. Exit clean. |
+| Brandon types stop mid-loop | Save remaining clusters to `~/.claude/memory/sessions/<id>/cross-learn-pending.md`. Exit clean. |
 | Operator-model skill unavailable | Write proposal to `_proposed/_operator-model/` and surface manual-edit instructions. |
 
 ## Coordination

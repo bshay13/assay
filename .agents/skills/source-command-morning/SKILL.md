@@ -1,11 +1,20 @@
 ---
 name: "source-command-morning"
-description: "Daily kickoff. Reads memory, calendar, lessons, and open proposals to surface what matters today as a 5-bullet brief plus a single \"first action.\" Read-only — never writes lessons, pushes to Notion, or mutates state (/eod does that). Use at the start of a work day, when Brandon says \"good morning\", \"/morning\", or \"what's on today\"."
+description: "Migrated source command `morning`"
 ---
 
 # source-command-morning
 
 Use this skill when the user asks to run the migrated source command `morning`.
+
+> **Codex notes (generated; edit the `.claude/` source, not this file).**
+> - Where this document says to dispatch a subagent or use the Agent tool, Codex
+>   has no equivalent: run that step yourself, sequentially, in a clean pass, and
+>   keep its output separate from your working notes.
+> - Model aliases `opus` / `sonnet` / `haiku` mean "the most capable / the default /
+>   the fastest model available to you". Use the closest you have.
+> - Runtime state lives under `~/.claude/` on every surface; do not create a
+>   second state directory.
 
 ## Command Template
 
@@ -30,7 +39,7 @@ Run steps 1-5 in parallel where possible, then synthesize in step 6.
 
 ### Step 1: Operator Model Load
 
-Read `$HOME/.Codex/memory/global/operator-model.md`. Extract:
+Read `$HOME/.claude/memory/global/operator-model.md`. Extract:
 - Today's date relative to any active deadlines or commitments noted.
 - "Things Brandon is currently optimizing for" section if present.
 - Top 3 "Things Brandon hates" — used to filter suggestions.
@@ -50,7 +59,7 @@ Extract: meeting titles, times, durations, prep notes if any. Flag conflicts and
 
 ### Step 3: Lessons Scan
 
-For each project in `$HOME/.Codex/memory/projects/`:
+For each project in `$HOME/.claude/memory/projects/`:
 - Read `lessons.md`.
 - Pull last 5 entries.
 - Pull any entry from the last 14 days tagged `#followup`, `#unresolved`, or `#blocker`.
@@ -59,7 +68,7 @@ Honor `--project=` flag to scope.
 
 ### Step 4: Proposed Items
 
-Read `$HOME/.Codex/skills/_proposed/` directory tree. Count items in:
+Read `$HOME/.claude/skills/_proposed/` directory tree. Count items in:
 - `_quality/` — skill-curator quality issues awaiting review.
 - `_consolidations/` — duplicate/merge proposals.
 - `_fixes/` — broken skill fixes.
@@ -70,7 +79,7 @@ Surface counts and the 2 oldest items by mtime (these are decaying).
 
 ### Step 5: Yesterday's Session
 
-Find most recent session under `$HOME/.Codex/memory/sessions/`. If yesterday's /eod wrote a `tomorrow-first-action.md`, read and surface it verbatim. Otherwise pull the session summary's "Next" line if present.
+Find most recent session under `$HOME/.claude/memory/sessions/`. If yesterday's /eod wrote a `tomorrow-first-action.md`, read and surface it verbatim. Otherwise pull the session summary's "Next" line if present.
 
 If no recent session or no follow-up captured: note "(clean slate)".
 

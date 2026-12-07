@@ -7,6 +7,15 @@ description: "Migrated source command `assay`"
 
 Use this skill when the user asks to run the migrated source command `assay`.
 
+> **Codex notes (generated; edit the `.claude/` source, not this file).**
+> - Where this document says to dispatch a subagent or use the Agent tool, Codex
+>   has no equivalent: run that step yourself, sequentially, in a clean pass, and
+>   keep its output separate from your working notes.
+> - Model aliases `opus` / `sonnet` / `haiku` mean "the most capable / the default /
+>   the fastest model available to you". Use the closest you have.
+> - Runtime state lives under `~/.claude/` on every surface; do not create a
+>   second state directory.
+
 ## Command Template
 
 # /assay — Master Orchestrator
@@ -15,7 +24,7 @@ Runs the 14-step pipeline. Every step delegates to a skill. This file is the con
 
 ## Cache Discipline (operating principle, all steps)
 
-The sequential steps can ride a warm prompt cache (Anthropic cache TTL ~5 min) only if the context prefix stays stable. Codex auto-caches the system + tool prefix; /assay cannot set cache breakpoints directly, so the lever is **stop mutating context mid-run**:
+The sequential steps can ride a warm prompt cache (Anthropic cache TTL ~5 min) only if the context prefix stays stable. Claude Code auto-caches the system + tool prefix; /assay cannot set cache breakpoints directly, so the lever is **stop mutating context mid-run**:
 
 - Load CONTEXT (Step 2) exactly once into the context bundle. Do not re-invoke context-mutating skills (project-memory, session-recall, operator-model) later in the pipeline.
 - Read each memory file once; work from the in-context bundle thereafter, never re-read the same file.
@@ -62,19 +71,19 @@ If `--force` and `--no-judges` are both set and risk tier is HIGH/CRITICAL, refu
 
 **Spec-id resolution.** If the first positional argument matches the pattern `<slug>-\d{4}-\d{2}-\d{2}(-\d+)?` (e.g. `parallelize-walkforward-2026-05-17` or `add-sharpe-engine-2026-05-17-2`), treat it as a spec-id from the `spec-builder` skill:
 
-1. Detect namespace using the same rules as project-memory (`.Codex/project-name` → git remote → cwd → `personal`).
-2. Resolve to `$HOME/.Codex/memory/projects/<ns>/specs/<spec-id>.md`. If not found in current namespace, search across all namespaces and surface the match.
+1. Detect namespace using the same rules as project-memory (`.claude/project-name` → git remote → cwd → `personal`).
+2. Resolve to `$HOME/.claude/memory/projects/<ns>/specs/<spec-id>.md`. If not found in current namespace, search across all namespaces and surface the match.
 3. Load the spec's YAML frontmatter (`spec-id`, `title`, `namespace`, `created`, `status`, `risk-tier`, `shipped-at`, `shipped-commit`) and 7 sections (Problem, Hypothesis, Success criteria, Non-goals, Constraints, Risks, Plan sketch).
 4. Status gate:
    - `draft` — refuse: "Spec `<spec-id>` is still draft. Run `/spec approve <spec-id>` first."
    - `shipped` — warn: "Spec `<spec-id>` already shipped on `<shipped-at>` as commit `<shipped-commit>`. Re-ship with `--force` or write a new spec."
    - `approved` — proceed.
-5. Snapshot the spec into the session state directory (`$HOME/.Codex/memory/sessions/<YYYY-MM-DD>-<session-id>/spec-snapshot.md`). Lock for the duration of this /assay run.
+5. Snapshot the spec into the session state directory (`$HOME/.claude/memory/sessions/<YYYY-MM-DD>-<session-id>/spec-snapshot.md`). Lock for the duration of this /assay run.
 6. Use the spec's `title` as task description, `risk-tier` as the locked risk tier (skip Step 4 RISK CLASSIFY unless `--risk=` overrides), and Success criteria as inputs to done-gate Check 1.
 
 **Ticket-id resolution.** If the first positional argument resolves to a file in the configured ticket directory, treat it as a ticket from the `ticket-board` skill:
 
-1. Resolve the ticket backend and path from `~/.Codex/assay.config.json` (`tickets.backend`, `tickets.path`) via `scripts/assay_config.py`. Never hardcode.
+1. Resolve the ticket backend and path from `~/.claude/assay.config.json` (`tickets.backend`, `tickets.path`) via `scripts/assay_config.py`. Never hardcode.
 2. Load the ticket's frontmatter (`ticket-id`, `spec`, `title`, `status`, `kind`, `tier`, `blocked_by`, `seam`, `branch`) and its Slice / Acceptance / Out of scope sections.
 3. Refuse if any id in `blocked_by` is not `done`: "Ticket `<id>` is blocked by `<ids>`. Run those first, or `/to-tickets board` to see the graph." A `needs-qa` blocker is still a blocker.
 4. Refuse if status is `done`. Warn if `in-progress` — a previous run may still hold the branch.
@@ -256,7 +265,7 @@ Run the plan.
 
 Subagents return results. Orchestrator merges and resolves conflicts.
 
-**Red-green loop (mandatory at or above `tdd.min_tier`).** Before any implementation edit, invoke the **tdd-loop** skill. Read the floor from `~/.Codex/assay.config.json` (`tdd.min_tier`, default `MEDIUM`); `--no-tdd` bypasses and is logged.
+**Red-green loop (mandatory at or above `tdd.min_tier`).** Before any implementation edit, invoke the **tdd-loop** skill. Read the floor from `~/.claude/assay.config.json` (`tdd.min_tier`, default `MEDIUM`); `--no-tdd` bypasses and is logged.
 
 Per behavior in the plan, one cycle:
 
@@ -281,7 +290,7 @@ If any subagent times out or errors:
 
 **Artifact Reference Protocol.** Anthropic finding: routing every subagent result through the lead's context window creates a game of telephone and burns tokens copying large outputs through conversation history. Trigger is structural, not token-counted (token counting at write-time is not reliably available to the subagent): use the protocol for any structured artifact (code patch, table, diff plan, JSON, analysis report) OR any prose output longer than ~10 lines. Short prose findings (≤10 lines) may be inlined.
 
-1. Subagent writes the full output to `$HOME/.Codex/memory/sessions/<YYYY-MM-DD>-<session-id>/artifacts/<slug>.md`.
+1. Subagent writes the full output to `$HOME/.claude/memory/sessions/<YYYY-MM-DD>-<session-id>/artifacts/<slug>.md`.
 2. Subagent returns to lead a compact ref: `{path: "<artifact path>", summary: "<≤10-line gist>", schema: "<what's in the artifact>"}`.
 3. Lead reads `path` and writes the state.json entry `{path, slug, producer: <subagent-id>, created_at: <ISO timestamp>}` from filesystem metadata — the subagent does not need to populate those fields.
 4. Lead works from refs; reads the full artifact only when it needs the body (e.g., to merge into changeset, to feed to a judge, to compose final answer).
@@ -400,7 +409,7 @@ If `--dry-run` flag is set: halt pipeline before committing. Surface to Brandon:
 - Judge verdict from Step 8.
 - Done-gate check results from Step 10.
 
-Save state to `$HOME/.Codex/memory/sessions/<YYYY-MM-DD>-<session-id>/` with `state.json` field `dry_run: true` and `next_step: 11`. Skip Steps 12-14. Tell Brandon: "Dry-run complete. Inspect changes, then `/assay resume` to commit, or modify files and re-run."
+Save state to `$HOME/.claude/memory/sessions/<YYYY-MM-DD>-<session-id>/` with `state.json` field `dry_run: true` and `next_step: 11`. Skip Steps 12-14. Tell Brandon: "Dry-run complete. Inspect changes, then `/assay resume` to commit, or modify files and re-run."
 
 Otherwise, invoke **commit-protocol** for the 5-step engineer-in-the-loop commit flow.
 
@@ -413,27 +422,27 @@ Otherwise, invoke **commit-protocol** for the 5-step engineer-in-the-loop commit
 If commit fails (pre-commit hook rejection): surface, offer auto-fix, do not bypass.
 
 **Spec status flip (only when this /assay was invoked with a spec-id).** On commit success, if `state.json` has a `spec-snapshot` reference:
-1. Re-open the spec at `$HOME/.Codex/memory/projects/<ns>/specs/<spec-id>.md`.
+1. Re-open the spec at `$HOME/.claude/memory/projects/<ns>/specs/<spec-id>.md`.
 2. Update frontmatter: `status: shipped`, `shipped-at: <YYYY-MM-DD>`, `shipped-commit: <full SHA>`.
-3. Update the matching row in `$HOME/.Codex/memory/projects/<ns>/specs/_index.md`.
+3. Update the matching row in `$HOME/.claude/memory/projects/<ns>/specs/_index.md`.
 4. Leave the spec body unchanged — it's the historical record of what was shipped.
 
 If the spec file has been edited since the snapshot (mtime diverges), surface to Brandon: "Spec `<spec-id>` was modified during the ship run. Apply status update anyway? (yes/no/diff)." Default no — abort the status flip but keep the commit.
 
 **Ticket status flip (only when this /assay was invoked with a ticket-id).** On commit success:
 
-1. If `qa.queue` is `true` in `~/.Codex/assay.config.json` (the default), set the ticket's status to `needs-qa` and leave it there. `needs-qa` does not unblock its dependents — work does not stack on a slice nobody has laid hands on yet.
+1. If `qa.queue` is `true` in `~/.claude/assay.config.json` (the default), set the ticket's status to `needs-qa` and leave it there. `needs-qa` does not unblock its dependents — work does not stack on a slice nobody has laid hands on yet.
 2. If `qa.queue` is `false`, set status to `done` directly.
 3. Record the commit SHA in the ticket frontmatter and regenerate `_board.md` from the ticket files.
 4. If this was the last ticket for its spec and none remain in `todo`, `in-progress`, or `needs-qa`, apply the spec status flip above.
 
 ### Step 11.5: DEPLOY → CANARY (optional — deploy tasks only)
 
-Closes the loop to production. Skipped by default: most repos in this tree are frozen (margin_invest decommissioned; aie_roadmap/shadybad non-deploying). Fires ONLY when opted in — any of: `--deploy` set, task primary verb ∈ {deploy, release, land}, or the project defines `.Codex/deploy.md`. No trigger → skip silently to Step 12.
+Closes the loop to production. Skipped by default: most repos in this tree are frozen (margin_invest decommissioned; aie_roadmap/shadybad non-deploying). Fires ONLY when opted in — any of: `--deploy` set, task primary verb ∈ {deploy, release, land}, or the project defines `.claude/deploy.md`. No trigger → skip silently to Step 12.
 
 **Irreversible-action gate (always).** Deploy is CRITICAL tier by definition (Risk Tiers, AGENTS.md). It NEVER runs without explicit Brandon approval, regardless of `--auto-push` or `--force` — those govern git, not production. Surface the target (env, project, commit SHA) and wait for explicit "deploy" / "go". `--no-deploy` hard-disables the stage even when a trigger matches.
 
-1. **Preflight.** Confirm Step 11 committed AND pushed — deploy off an unpushed commit is refused. Resolve the deploy target from the project's `.Codex/deploy.md` (contract + template: `templates/deploy.md` in the assay repo; required keys `env`, `command`, `health_url`, `expected_status`). No `.Codex/deploy.md` → surface "no deploy target — skipping", proceed to Step 12. Do NOT infer a target from directory shape — absence of the file means opt-out.
+1. **Preflight.** Confirm Step 11 committed AND pushed — deploy off an unpushed commit is refused. Resolve the deploy target from the project's `.claude/deploy.md` (contract + template: `templates/deploy.md` in the assay repo; required keys `env`, `command`, `health_url`, `expected_status`). No `.claude/deploy.md` → surface "no deploy target — skipping", proceed to Step 12. Do NOT infer a target from directory shape — absence of the file means opt-out.
 2. **Deploy.** Run `command` from the contract. `mcp:vercel` → Vercel MCP `deploy_to_vercel`; any other value → run verbatim as a shell command. Capture deployment URL + build logs. Build failure → HALT, surface logs, save state, route to postmortem. Do NOT proceed to canary.
 3. **Canary.** Invoke **ecc:canary-watch** against `health_url`. Poll `canary_window` (default 5 min): HTTP status vs `expected_status`, plus — when `metrics` is `posthog`/`sentry` and that MCP is wired — error-rate delta and p95 latency.
 4. **Verdict.**
@@ -451,7 +460,7 @@ After successful commit:
 
 1. **project-memory** — extract lessons from this run. Append to project's `lessons.md`. Format: `[<date>] <project>: <takeaway>`.
 2. **operator-model** — if Brandon corrected, overrode, or rejected anything during the pipeline, update operator-model with the new signal.
-3. **session-recall** — write session summary to `$HOME/.Codex/memory/sessions/<date>-<session-id>/`.
+3. **session-recall** — write session summary to `$HOME/.claude/memory/sessions/<date>-<session-id>/`.
 4. **context-glossary** — scan the shipped diff for concepts the glossary does not name (`/context extract`). Proposals only, capped at 5, never blocking. A term that had to be explained twice during this run is the strongest candidate.
 
 These updates are append-only. Never overwrite existing lessons or operator-model entries.
@@ -462,7 +471,7 @@ Same contract as CURATE CHECK below: it fires after the report is delivered, it
 is detached, and it NEVER blocks the commit, the report, or Brandon. Recorded as
 the `survey-cadence` stage.
 
-Read `$HOME/.Codex/memory/projects/<ns>/last-survey-run.txt`. If it is missing
+Read `$HOME/.claude/memory/projects/<ns>/last-survey-run.txt`. If it is missing
 or older than `survey.cadence_days` (default 7), fire the **survey** skill in
 `hotspots` scope at `quick` effort as a detached background pass, then stamp
 the file. Under the cadence, do nothing — skip entirely.
@@ -480,7 +489,7 @@ ship is worse than no discovery — the same rule the run recorder lives under.
 
 Curation is skill hygiene, not part of shipping a change. It NEVER blocks commit, the report, or Brandon. The per-run `propose` mode is removed (it taxed every ship for a rare payoff).
 
-After the report is delivered: check `$HOME/.Codex/memory/global/last-curator-run.txt`. If missing OR 7+ days old, fire **skill-curator** in `full` mode as a detached background pass and update the timestamp. If skill-curator proposes anything, note the count in the report's `Curator:` line if the pass finished in time, otherwise leave it for the next session. If under 7 days, do nothing — skip entirely.
+After the report is delivered: check `$HOME/.claude/memory/global/last-curator-run.txt`. If missing OR 7+ days old, fire **skill-curator** in `full` mode as a detached background pass and update the timestamp. If skill-curator proposes anything, note the count in the report's `Curator:` line if the pass finished in time, otherwise leave it for the next session. If under 7 days, do nothing — skip entirely.
 
 ### Step 14: REPORT (NOTION is now on-demand, not a pipeline prompt)
 
@@ -566,7 +575,7 @@ Read the numbers back with `/assay-stats`.
 
 If pipeline is interrupted (Brandon types "stop", subagent times out and Brandon chooses abort, judge-panel returns block, etc.), save:
 
-`$HOME/.Codex/memory/sessions/<YYYY-MM-DD>-<session-id>/`
+`$HOME/.claude/memory/sessions/<YYYY-MM-DD>-<session-id>/`
   - `state.json` — current step, completed steps, flag values, classifications. For `--dry-run` halts: also includes `dry_run: true` and `next_step: 11`. Carries `artifacts: [...]` (Step 7 Artifact Reference Protocol), `phase_summaries: {<phase>: <summary>}` (Long-Horizon Hand-off, below), `subagent_dispatch_count: <int>` (Step 4 Effort Budget — real countable hard limit, replaces the former self-counted `tool_call_tally`), `tier_model: <haiku|sonnet|opus>` (Step 4 Model by Tier), `handoff_pending: bool` (Hand-off flag), and `subagent_failures: [{slug, reason, timestamp}]`.
   - `task-spec.md` — parsed task from Step 1.
   - `plan.md` — plan from Step 3.
@@ -587,7 +596,7 @@ If pipeline is interrupted (Brandon types "stop", subagent times out and Brandon
 
 Anthropic finding: production agents engage in long conversations that exceed standard context windows; the fix is intelligent compression + memory hand-offs, not larger context. /assay inherits this pattern for long-running sessions (HIGH/CRITICAL with many subagents, or a /assay resume that has accumulated many phases).
 
-Trigger: any of (a) Codex emits a compaction or context-pressure warning, (b) the SessionStart context reports token usage in the high band, (c) the lead has dispatched ≥3 subagents in a single HIGH/CRITICAL run with artifacts accumulating in `state.json.artifacts`. If none of these signals are available, the protocol is opt-in — Brandon or the lead invokes it manually when a long run feels close to the limit.
+Trigger: any of (a) Claude Code emits a compaction or context-pressure warning, (b) the SessionStart context reports token usage in the high band, (c) the lead has dispatched ≥3 subagents in a single HIGH/CRITICAL run with artifacts accumulating in `state.json.artifacts`. If none of these signals are available, the protocol is opt-in — Brandon or the lead invokes it manually when a long run feels close to the limit.
 
 Protocol:
 
@@ -607,8 +616,8 @@ On any non-success exit from Steps 3, 7, 8, 9, 10, 11, or 11.5 (Brandon abort, s
 
 1. Save state per "Saving State on Interrupt" above.
 2. Invoke the **postmortem** skill in `auto` mode with `failure_step`, `attempted_action`, `gate_verdict`, and `partial_changeset` pulled from the saved state.
-3. The skill surfaces two questions (root cause + change going forward) and routes Brandon's response to project-memory (always proposed), operator-model (when about Brandon/Codex behavior), a skill-description suggestion (when a skill is named), and notion-bridge (when team-relevant).
-4. If Brandon types `skip`, the skill logs to `$HOME/.Codex/memory/global/postmortem-skipped-log.md` and exits clean. Skipping never blocks the state-save-and-exit.
+3. The skill surfaces two questions (root cause + change going forward) and routes Brandon's response to project-memory (always proposed), operator-model (when about Brandon/Claude behavior), a skill-description suggestion (when a skill is named), and notion-bridge (when team-relevant).
+4. If Brandon types `skip`, the skill logs to `$HOME/.claude/memory/global/postmortem-skipped-log.md` and exits clean. Skipping never blocks the state-save-and-exit.
 5. Emit a Step 14b run record with `outcome` set to `halted`, `aborted`, or `blocked` (whichever matches), plus `halt_step: <N>` and whatever stage/judge data the run reached. Halted runs carry the highest-signal instrumentation — a judge that blocks often but whose blocks are never accepted is exactly what the acceptance metric exists to find, and dropping failed runs from the log biases every rate upward.
 6. Postmortem skill failures are non-blocking — /assay's own halt path completes regardless.
 

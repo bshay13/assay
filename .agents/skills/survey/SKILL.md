@@ -3,6 +3,15 @@ name: survey
 description: Audits a repository across nine categories and turns the findings that survive vetting into specs or tickets. Answers the one question the rest of the pipeline cannot — what is worth doing — because /spec grills a goal Brandon already has and never finds him one. Fires automatically: branch-scoped inside /assay at Step 8.5, hotspot-scoped on a post-ship cadence, and repo-scoped when /implement finds an empty board. Use when Brandon types /survey, when a ship completes and the cadence is stale, when the ticket board has nothing unblocked, or when he asks what needs attention, what is worth fixing, or where to take a project next. Read-only on source code — proposes, never refactors, never commits.
 ---
 
+> **Codex notes (generated; edit the `.claude/` source, not this file).**
+> - Where this document says to dispatch a subagent or use the Agent tool, Codex
+>   has no equivalent: run that step yourself, sequentially, in a clean pass, and
+>   keep its output separate from your working notes.
+> - Model aliases `opus` / `sonnet` / `haiku` mean "the most capable / the default /
+>   the fastest model available to you". Use the closest you have.
+> - Runtime state lives under `~/.claude/` on every surface; do not create a
+>   second state directory.
+
 # survey
 
 Every other stage in this system is downstream of an idea Brandon already had.
@@ -47,7 +56,7 @@ second executor.
 
 ## Configuration
 
-Read from `~/.Codex/assay.config.json` via `scripts/assay_config.py`. Never
+Read from `~/.claude/assay.config.json` via `scripts/assay_config.py`. Never
 hardcode.
 
 | Key | Effect |
@@ -67,7 +76,7 @@ and a board nobody trusts is not recoverable by improving the audit later.
 ## Storage
 
 ```
-$HOME/.Codex/memory/projects/<ns>/
+$HOME/.claude/memory/projects/<ns>/
   findings/
     _queue.md                     ← index: leverage order, status, per category
     <category>-<YYYY-MM-DD>-NN.md ← one file per finding

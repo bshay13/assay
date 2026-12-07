@@ -1,7 +1,16 @@
 ---
 name: context-glossary
-description: Maintains a project's ubiquitous language — a CONTEXT.md glossary of the terms this codebase uses for its own concepts, plus architecture decision records for the choices that are hard to explain twice. Naming a complex behavior once ("materialization cascade") and reusing that name keeps prompts short, keeps code naming consistent, and stops every future session from re-deriving the same explanation. Use when Brandon types /context, when a grilling session coins a term, when a shipped diff introduces a concept with no agreed name, when Codex finds itself explaining the same mechanism a second time, or when a decision gets made that a future reader would otherwise reverse by accident. Reads glossary.path and glossary.adr_path from ~/.Codex/assay.config.json. Never rewrites an existing entry without showing the diff; never invents terms the code does not use.
+description: Maintains a project's ubiquitous language — a CONTEXT.md glossary of the terms this codebase uses for its own concepts, plus architecture decision records for the choices that are hard to explain twice. Naming a complex behavior once ("materialization cascade") and reusing that name keeps prompts short, keeps code naming consistent, and stops every future session from re-deriving the same explanation. Use when Brandon types /context, when a grilling session coins a term, when a shipped diff introduces a concept with no agreed name, when Claude finds itself explaining the same mechanism a second time, or when a decision gets made that a future reader would otherwise reverse by accident. Reads glossary.path and glossary.adr_path from ~/.claude/assay.config.json. Never rewrites an existing entry without showing the diff; never invents terms the code does not use.
 ---
+
+> **Codex notes (generated; edit the `.claude/` source, not this file).**
+> - Where this document says to dispatch a subagent or use the Agent tool, Codex
+>   has no equivalent: run that step yourself, sequentially, in a clean pass, and
+>   keep its output separate from your working notes.
+> - Model aliases `opus` / `sonnet` / `haiku` mean "the most capable / the default /
+>   the fastest model available to you". Use the closest you have.
+> - Runtime state lives under `~/.claude/` on every surface; do not create a
+>   second state directory.
 
 # context-glossary
 
@@ -20,7 +29,7 @@ This skill owns two artifacts:
 
 ## Config
 
-Read paths from `~/.Codex/assay.config.json` via `scripts/assay_config.py`:
+Read paths from `~/.claude/assay.config.json` via `scripts/assay_config.py`:
 
 ```
 glossary.path      default CONTEXT.md      the glossary file, relative to repo root
@@ -36,7 +45,7 @@ Both are per-install. Never hardcode either path.
   spec-builder hands candidate terms here rather than burying them in the spec.
 - **After a ship** (`/assay` Step 12 LEARN): the diff introduced a concept the
   glossary does not name.
-- **On repetition**: Codex explains the same mechanism for the second time in
+- **On repetition**: Claude explains the same mechanism for the second time in
   a session, or a lesson in `lessons.md` restates a definition. That is the
   signal a term is missing.
 - **On a fork in the road**: a decision was made between real alternatives and

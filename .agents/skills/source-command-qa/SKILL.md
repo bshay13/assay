@@ -7,6 +7,15 @@ description: "Migrated source command `qa`"
 
 Use this skill when the user asks to run the migrated source command `qa`.
 
+> **Codex notes (generated; edit the `.claude/` source, not this file).**
+> - Where this document says to dispatch a subagent or use the Agent tool, Codex
+>   has no equivalent: run that step yourself, sequentially, in a clean pass, and
+>   keep its output separate from your working notes.
+> - Model aliases `opus` / `sonnet` / `haiku` mean "the most capable / the default /
+>   the fastest model available to you". Use the closest you have.
+> - Runtime state lives under `~/.claude/` on every surface; do not create a
+>   second state directory.
+
 ## Command Template
 
 # /qa — Injecting Taste
@@ -42,7 +51,7 @@ Write it down, file it, send `/implement` back to work.
 
 You get told exactly how to exercise the slice — the command, the URL, the input that reaches the new path — plus what is deliberately out of scope, so half the session is not spent re-reporting work already queued.
 
-Then Codex goes quiet. It will not narrate what should happen; being told what to look for is exactly what destroys the value of an unprimed reaction.
+Then Claude goes quiet. It will not narrate what should happen; being told what to look for is exactly what destroys the value of an unprimed reaction.
 
 For each thing you mention, two questions only: **blocking or polish**, and **which ticket does this block**. Then it is filed, verbatim, before it is categorized — "the progress output is noisy" is data, "improve progress output formatting" is a paraphrase that already lost the complaint.
 

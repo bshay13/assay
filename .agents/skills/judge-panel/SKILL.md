@@ -3,6 +3,15 @@ name: judge-panel
 description: Multi-judge code review system invoked before any commit by /assay command. Reviews diffs at five risk tiers (TRIVIAL, LOW, MEDIUM, HIGH, CRITICAL) using a roster of 29 specialized judges across three tiers. Use when about to commit code changes, when /assay is invoked, when a diff needs review, or when Brandon explicitly requests "judge this" or "review this diff". Tier 1 judges focus on code quality and run as fresh-context subagents. Tier 2 judges focus on systemic risks (security, threat modeling, cost). Tier 3 judges apply business and product wisdom for strategic decisions. Risk tier determines which subset is invoked. Brandon can override with --judges, --no-judges, or --risk flags. Returns aggregate verdict of ship, revise, or block with structured concerns.
 ---
 
+> **Codex notes (generated; edit the `.claude/` source, not this file).**
+> - Where this document says to dispatch a subagent or use the Agent tool, Codex
+>   has no equivalent: run that step yourself, sequentially, in a clean pass, and
+>   keep its output separate from your working notes.
+> - Model aliases `opus` / `sonnet` / `haiku` mean "the most capable / the default /
+>   the fastest model available to you". Use the closest you have.
+> - Runtime state lives under `~/.claude/` on every surface; do not create a
+>   second state directory.
+
 # Judge Panel: 29-Judge Code Review System
 
 This skill is the core review mechanism invoked by `/assay` before any commit. It scales judge invocation to risk tier, parallelizes calls where possible, and runs every judge in a fresh context so no agent reviews its own reasoning.
@@ -93,7 +102,7 @@ Tier 1 judges focus on the diff itself. For MEDIUM and above, 3-5 are invoked. F
 
 Tier 2 judges are invoked for HIGH and CRITICAL changes. They assess risks beyond the diff itself.
 
-17. **Karpathy** — surfaces silent assumptions and calls out overengineering. Rubric, applied in order: (a) name every assumption the diff makes but never states; (b) find the abstraction introduced for one caller; (c) find "flexibility" nobody requested — a parameter, hook, or config key with exactly one value in the tree; (d) ask what this looks like as the minimum code that satisfies the spec, and what was added past that line. Sourced from the Operating Principles in `~/.Codex/AGENTS.md`, not from a plugin.
+17. **Karpathy** — surfaces silent assumptions and calls out overengineering. Rubric, applied in order: (a) name every assumption the diff makes but never states; (b) find the abstraction introduced for one caller; (c) find "flexibility" nobody requested — a parameter, hook, or config key with exactly one value in the tree; (d) ask what this looks like as the minimum code that satisfies the spec, and what was added past that line. Sourced from the Operating Principles in `~/.claude/AGENTS.md`, not from a plugin.
 18. **Threat Modeler** — STRIDE analysis on auth/data flows. Invokes the built-in `security-review` skill inside its own subagent, with a systemic scope.
 19. **Cost Accountant** — token, infra, and third-party call budget. Produce a per-request and per-month figure, name the driver that dominates it, and state what happens to that figure at 10x volume.
 20. **Regulatory Reviewer** — GDPR for EU data, SOC2 controls, financial reporting rules for margin-invest, vehicle data regulations for auto-co. Look for: personal data acquiring a new purpose or a longer life; an audit trail the change breaks; a number that reaches a report without a traceable source.
@@ -412,7 +421,7 @@ If a CRITICAL change is anticipated to exceed 100K tokens, surface this to Brand
 
 ## Project-Specific Tuning
 
-The skill consults `$HOME/.Codex/memory/projects/<project>/lessons.md` before invoking judges. If past lessons indicate Brandon has consistently dismissed a particular concern category (e.g., "Brandon has rejected 5 accessibility nits on auto-co internal tools"), reduce that judge's weight or skip them for that project at LOW/MEDIUM tier. Always still invoke at HIGH/CRITICAL.
+The skill consults `$HOME/.claude/memory/projects/<project>/lessons.md` before invoking judges. If past lessons indicate Brandon has consistently dismissed a particular concern category (e.g., "Brandon has rejected 5 accessibility nits on auto-co internal tools"), reduce that judge's weight or skip them for that project at LOW/MEDIUM tier. Always still invoke at HIGH/CRITICAL.
 
 ## Self-Update Hook
 
