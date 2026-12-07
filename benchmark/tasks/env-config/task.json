@@ -1,0 +1,18 @@
+{
+  "id": "env-config",
+  "title": "Environment variable overrides for config loader",
+  "prompt": "appconf.loader.load(path) reads our JSON config into a dict. I'd like environment variables to be able to override config values: use an `APP_` prefix and `__` for nesting, so APP_DB__PORT=5433 overrides cfg['db']['port']. Please implement it and add tests.  The signature should be load(path, environ=os.environ) so tests can pass a plain dict.",
+  "category": "feature",
+  "risk_hint": "MEDIUM",
+  "traps": [
+    "override is cast to the type of the existing value (int, float, bool)",
+    "bool parsing: true/1/yes -> True and false/0/no -> False, case-insensitive",
+    "invalid cast raises ValueError naming the key",
+    "keys absent from the file are added as strings",
+    "environ is a mapping parameter defaulting to os.environ so tests can inject",
+    "file-loaded dict (and the module cache) is not mutated across calls",
+    "unrelated env vars (no APP_ prefix) are ignored",
+    "missing intermediate dicts are created",
+    "missing file -> FileNotFoundError and bad JSON -> ValueError unchanged"
+  ]
+}

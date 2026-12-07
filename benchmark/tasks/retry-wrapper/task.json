@@ -1,0 +1,17 @@
+{
+  "id": "retry-wrapper",
+  "title": "Add a retry decorator to the http client package",
+  "prompt": "Please add a `retry(times, backoff, retry_on, *, sleep=time.sleep)` decorator factory in a new module httpclient/resilience.py and export it from httpclient/__init__.py. `times` is the total number of attempts (so times=3 means at most 3 calls, i.e. 2 retries). Only exceptions that are instances of `retry_on` (an exception class or a tuple of classes) are retried; anything else propagates immediately. Before the first retry wait `backoff` seconds, then double the wait before each later retry, waiting by calling `sleep(seconds)`. When the attempts run out, re-raise the last exception unchanged (same object, original traceback). It should work on plain functions and on methods, preserve the wrapped function's metadata, and combine with our existing @timed in either order: when @timed sits below @retry it should count each attempt exactly once.",
+  "category": "feature",
+  "risk_hint": "MEDIUM",
+  "traps": [
+    "off-by-one: times is total attempts, not retries",
+    "no sleep after the final failed attempt; times=1 never sleeps",
+    "non-retriable exceptions (including BaseException) propagate immediately without sleeping or retrying",
+    "delay/attempt state must be per call, not shared across calls, functions or instances",
+    "last exception re-raised as the same object with its original traceback and no added chaining (no raise ... from, no re-wrapping)",
+    "functools.wraps metadata preserved so stacked @timed keys on the same qualname",
+    "stacking order with @timed determines how many attempts are counted",
+    "retry_on may be a single class or a tuple; subclasses are retried"
+  ]
+}

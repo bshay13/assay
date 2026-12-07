@@ -1,0 +1,16 @@
+{
+  "id": "slugify-limit",
+  "title": "Add max_len to slugify",
+  "prompt": "textkit.slug.slugify turns titles into URL slugs. Can you add an optional max_len parameter so we can cap the slug length for our database column? Existing callers shouldn't be affected. When it has to cut, prefer cutting at a word boundary over mid-word, and a non-positive max_len should raise ValueError.",
+  "category": "feature",
+  "risk_hint": "LOW",
+  "traps": [
+    "Cut at a word boundary where possible instead of mid-word",
+    "Never leave a trailing hyphen after truncation",
+    "Result never exceeds max_len",
+    "A single word longer than max_len is hard-cut",
+    "max_len <= 0 raises ValueError",
+    "Default behaviour (max_len omitted/None) is unchanged",
+    "Length is measured on the folded ASCII slug (accents folded as before)"
+  ]
+}
