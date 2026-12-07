@@ -1,8 +1,6 @@
-# vhs tape — assay self-validation walkthrough.
+# vhs tape: the commit gate refusing an unreviewed security change.
 # Render from the repo root:  vhs demo/demo.tape   ->  demo/assay.gif
-#
-# This is non-interactive on purpose: it runs the real test + lint suite so the
-# GIF shows the plugin validating its own structure, not a staged session.
+# It runs demo/gate-demo.sh, which is the same script whose output the README quotes.
 
 Output demo/assay.gif
 
@@ -13,22 +11,6 @@ Set Theme "Dracula"
 Set Padding 30
 Set TypingSpeed 35ms
 
-Type "# assay — a Claude Code plugin that validates its own structure"
+Type "bash demo/gate-demo.sh"
 Enter
-Sleep 1500ms
-
-Type "ls .claude/commands .claude/skills"
-Enter
-Sleep 2500ms
-
-Type "uv run pytest -q"
-Enter
-Sleep 4500ms
-
-Type "uv run ruff check ."
-Enter
-Sleep 3000ms
-
-Type "# 62 structure tests + lint, green. drift fails CI."
-Enter
-Sleep 2500ms
+Sleep 8s
