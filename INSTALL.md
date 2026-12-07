@@ -18,7 +18,7 @@ discovered `assay:source-command-assay` skill in ChatGPT/Codex instead.
 If Claude Code's plugin loader is enabled, drop the repo into your local plugins directory:
 
 ```bash
-git clone https://github.com/shadybad/assay.git ~/.claude/plugins/local/assay
+git clone https://github.com/bshay13/assay.git ~/.claude/plugins/local/assay
 ```
 
 Verify the manifest is found:
@@ -34,7 +34,7 @@ Restart Claude Code. Commands appear under their own names (`/assay`, `/spec`, e
 If you don't want a plugin wrapper, copy commands and skills directly:
 
 ```bash
-git clone https://github.com/shadybad/assay.git /tmp/assay
+git clone https://github.com/bshay13/assay.git /tmp/assay
 
 # Commands
 cp -i /tmp/assay/.claude/commands/*.md ~/.claude/commands/
@@ -50,7 +50,7 @@ Use `-i` to avoid overwriting your existing files. Diff first if you already hav
 If you want to edit the files in one place and have them reflected everywhere:
 
 ```bash
-git clone https://github.com/shadybad/assay.git ~/repos/assay
+git clone https://github.com/bshay13/assay.git ~/repos/assay
 
 # Plugin layer
 mkdir -p ~/.claude/plugins/local
