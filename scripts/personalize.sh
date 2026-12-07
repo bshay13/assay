@@ -31,17 +31,32 @@ PROJ1="${2:-}"
 PROJ2="${3:-}"
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-TARGET="$REPO_ROOT/.claude"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 BACKUP="$REPO_ROOT/.backup-$STAMP"
 
-if [ ! -d "$TARGET" ]; then
-  echo "ERROR: expected $TARGET to exist. Run this from the repo root."
+# Both the Claude Code surface and the Codex surface carry the author's strings.
+TARGETS=()
+for d in .claude .agents; do
+  [ -d "$REPO_ROOT/$d" ] && TARGETS+=("$REPO_ROOT/$d")
+done
+
+if [ "${#TARGETS[@]}" -eq 0 ]; then
+  echo "ERROR: expected $REPO_ROOT/.claude to exist. Run this from the repo root."
   exit 1
 fi
 
-echo "Backing up $TARGET -> $BACKUP"
-cp -r "$TARGET" "$BACKUP"
+# Validate before touching anything: a failure must not leave a half-rewritten tree.
+for t in "$NAME" "$PROJ1" "$PROJ2"; do
+  case "$t" in
+    *$'\n'*) echo "ERROR: values must be single-line."; exit 1 ;;
+  esac
+done
+
+mkdir -p "$BACKUP"
+for t in "${TARGETS[@]}"; do
+  echo "Backing up $t -> $BACKUP/$(basename "$t")"
+  cp -R "$t" "$BACKUP/$(basename "$t")"
+done
 
 # Detect sed flavor (BSD vs GNU)
 if sed --version >/dev/null 2>&1; then
@@ -50,22 +65,36 @@ else
   SED_INPLACE=(-i '')
 fi
 
-# Files to process: all .md under .claude/
-mapfile -t FILES < <(find "$TARGET" -type f -name '*.md')
+# Escape a literal for the replacement side of s/// (\, /, &) and for the
+# pattern side (regex metacharacters), so "R&D" or "Acme/Co" are taken literally.
+escape_replacement() { printf '%s' "$1" | sed -e 's/[\\/&]/\\&/g'; }
+escape_pattern()     { printf '%s' "$1" | sed -e 's/[][\\/.*^$]/\\&/g'; }
+
+# bash 3.2 (stock macOS) lacks the bash-4 array builtin; read NUL-delimited paths instead.
+FILES=()
+for t in "${TARGETS[@]}"; do
+  while IFS= read -r -d '' f; do
+    FILES+=("$f")
+  done < <(find "$t" -type f -name '*.md' -print0)
+done
 
 replace() {
   local from="$1" to="$2"
-  if [ -z "$to" ]; then return; fi
+  if [ -z "$to" ]; then return 0; fi
+  local pat rep
+  pat="$(escape_pattern "$from")"
+  rep="$(escape_replacement "$to")"
   echo "  $from -> $to"
+  local f
   for f in "${FILES[@]}"; do
-    sed "${SED_INPLACE[@]}" "s/$from/$to/g" "$f"
+    sed "${SED_INPLACE[@]}" "s/$pat/$rep/g" "$f"
   done
 }
 
 echo "Rewriting:"
 replace "Brandon" "$NAME"
-[ -n "$PROJ1" ] && replace "auto-co" "$PROJ1"
-[ -n "$PROJ2" ] && replace "margin-invest" "$PROJ2"
+replace "auto-co" "$PROJ1"
+replace "margin-invest" "$PROJ2"
 
 # Runtime config: where tickets, the glossary, and the TDD floor live on THIS
 # machine. Written once at install; personalize.sh never overwrites an existing
@@ -81,7 +110,11 @@ fi
 
 echo
 echo "Done. Diff against backup:"
-echo "  diff -ru \"$BACKUP\" \"$TARGET\""
+for t in "${TARGETS[@]}"; do
+  echo "  diff -ru \"$BACKUP/$(basename "$t")\" \"$t\""
+done
 echo
 echo "If anything looks wrong, restore with:"
-echo "  rm -rf \"$TARGET\" && mv \"$BACKUP\" \"$TARGET\""
+for t in "${TARGETS[@]}"; do
+  echo "  rm -rf \"$t\" && cp -R \"$BACKUP/$(basename "$t")\" \"$t\""
+done
