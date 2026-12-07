@@ -19,7 +19,9 @@ import json
 import re
 import sys
 
-_ASSAY = re.compile(r"/assay(?![\w-])")
+_ASSAY = re.compile(r"/(?:assay:)?assay(?![\w-])")
+_NAME = re.compile(r"<command-name>\s*(/[^<\s]+)\s*</command-name>")
+_ARGS = re.compile(r"<command-args>(.*?)</command-args>", re.S)
 
 
 def _texts(entry):
@@ -52,7 +54,16 @@ def analyse(lines):
             continue
         if entry.get("type") == "user":
             for text in _texts(entry):
-                if _ASSAY.search(text):
+                # Only the invocation counts. The expanded command body that
+                # follows it is documentation and mentions --no-judges itself.
+                name = _NAME.search(text)
+                if name:
+                    if _ASSAY.fullmatch(name.group(1)):
+                        assay = True
+                        args = _ARGS.search(text)
+                        if "--no-judges" in (args.group(1) if args else ""):
+                            no_judges = True
+                elif text.lstrip().startswith("/") and _ASSAY.match(text.lstrip()):
                     assay = True
                     if "--no-judges" in text:
                         no_judges = True

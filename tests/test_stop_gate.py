@@ -69,3 +69,22 @@ def test_hooks_json_wires_the_stop_hook():
     cfg = json.loads((ROOT / "hooks" / "hooks.json").read_text())
     cmd = cfg["hooks"]["Stop"][0]["hooks"][0]["command"]
     assert "assay-stop-gate.py" in cmd and "${CLAUDE_PLUGIN_ROOT}" in cmd
+
+
+def expanded(args):
+    """The two user entries Claude Code writes for a plugin slash command."""
+    head = ("<command-message>assay:assay</command-message>\n"
+            "<command-name>/assay:assay</command-name>\n"
+            f"<command-args>{args}</command-args>")
+    body = "# /assay\n| `--no-judges` | Skip judge-panel. |"  # docs mention the flag
+    return [user(head), json.dumps({"type": "user", "message": {"role": "user",
+            "content": [{"type": "text", "text": body}]}})]
+
+
+def test_plugin_command_form_is_gated_despite_docs_mentioning_flag(tmp_path):
+    out = run(tmp_path, expanded('"add x" --dry-run'))
+    assert out and out["decision"] == "block"
+
+
+def test_plugin_command_form_honours_real_no_judges_arg(tmp_path):
+    assert run(tmp_path, expanded('"add x" --no-judges')) is None
