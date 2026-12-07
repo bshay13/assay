@@ -1,6 +1,6 @@
 ---
 name: mcp-router
-description: Task-aware MCP loading. Classifies the current task into categories (coding, research, design, GTM, ops, finance, content, communication, debugging) and loads only the MCPs relevant to that category. Never loads all MCPs at once even though caveman compression mitigates per-MCP token cost. Use at the start of every task before invoking any MCP-backed tool, when Brandon explicitly names a service (override and load that MCP regardless of category), or when /assay begins its execute phase. Loads MCPs in priority order within each category. Returns the list of loaded MCPs so other skills know what is available. Gracefully handles missing or disconnected MCPs by routing around them and logging. Coordinates with caveman plugin for tool-description compression on loaded MCPs.
+description: Task-aware MCP loading. Classifies the current task into categories (coding, research, design, GTM, ops, finance, content, communication, debugging) and loads only the MCPs relevant to that category. Never loads all MCPs at once even though caveman compression mitigates per-MCP token cost. Use at the start of every task before invoking any MCP-backed tool, when the engineer explicitly names a service (override and load that MCP regardless of category), or when /assay begins its execute phase. Loads MCPs in priority order within each category. Returns the list of loaded MCPs so other skills know what is available. Gracefully handles missing or disconnected MCPs by routing around them and logging. Coordinates with caveman plugin for tool-description compression on loaded MCPs.
 ---
 
 > **Codex notes (generated; edit the `.claude/` source, not this file).**
@@ -134,9 +134,9 @@ These are not "loaded" in the heavy sense; they are available because their cost
    - Design verbs: design, mock up, style, layout, animate, scroll animation, landing page, pricing page, hero, WebGL, three.js, GSAP, motion → design.
    - Marketing verbs: campaign, SEO, copy, conversion → GTM.
    - Money verbs: model, forecast, P&L, ROI, valuation → finance.
-3. Look for explicit service mentions (override category mapping). If Brandon mentions a specific service by name, load that MCP regardless of category.
+3. Look for explicit service mentions (override category mapping). If the engineer mentions a specific service by name, load that MCP regardless of category.
 4. Look for project context: margin-invest tasks often need finance MCPs, auto-co often needs ops MCPs.
-5. If ambiguous, ask Brandon: "Task category? (coding | research | design | GTM | ops | finance | content | communication | debugging | mixed)"
+5. If ambiguous, ask the engineer: "Task category? (coding | research | design | GTM | ops | finance | content | communication | debugging | mixed)"
 
 ## Loading Protocol
 
@@ -146,7 +146,7 @@ After classifying:
 2. Check each MCP's connection status via `claude mcp list`.
 3. For each connected MCP, ensure it is active in the current session.
 4. For disconnected MCPs:
-   - If critical to category (top 3 in the list), surface to Brandon: "MCP <name> is disconnected. (a) attempt reconnect, (b) continue without, (c) abort task."
+   - If critical to category (top 3 in the list), surface to the engineer: "MCP <name> is disconnected. (a) attempt reconnect, (b) continue without, (c) abort task."
    - If supporting (lower in list), log and continue.
 5. Report loaded MCPs:
 MCP-ROUTER: Loaded for category "<category>":
@@ -171,7 +171,7 @@ The `caveman` plugin compresses tool descriptions for loaded MCPs. Router does n
 
 `claude plugin list 2>&1 | grep caveman | grep enabled`
 
-If caveman is disabled, warn Brandon: each MCP loaded will cost more tokens.
+If caveman is disabled, warn the engineer: each MCP loaded will cost more tokens.
 
 ## Integration with Other Skills
 
@@ -191,6 +191,6 @@ Enhanced by:
 - NEVER load all MCPs at once. Token budget is finite.
 - NEVER load an MCP without checking its connection status first.
 - NEVER skip the classification step. Even short tasks get classified.
-- NEVER override Brandon's explicit `--mcps=` flag.
+- NEVER override the engineer's explicit `--mcps=` flag.
 - ALWAYS report loaded MCPs so other skills know what is available.
 - ALWAYS log disconnected MCPs in the report (do not silently skip).

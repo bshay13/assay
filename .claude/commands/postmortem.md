@@ -33,7 +33,7 @@ Hand off to the `postmortem` skill in the appropriate mode (`manual` by default,
 1. Detect project (via project-memory's detection contract).
 2. Collect failure context (interactive in manual mode, from session state in auto mode).
 3. Show routing menu (lesson / operator-model / skill suggestion / infra todo / Notion).
-4. Brandon confirms each route.
+4. The engineer confirms each route.
 5. Write approved routes. Append-only.
 6. Return summary.
 
@@ -61,7 +61,7 @@ The skill's hard constraints apply: never push to Notion without explicit "yes",
 
 These mirror the skill. Restated here so the command file is self-contained:
 
-- NEVER write to operator-model without diff preview to Brandon.
+- NEVER write to operator-model without diff preview to the engineer.
 - NEVER push to Notion without explicit per-push "yes".
 - NEVER edit skill files inline; produce a one-line suggestion that skill-curator picks up.
 - ALWAYS allow `--skip`. Friction kills the loop.

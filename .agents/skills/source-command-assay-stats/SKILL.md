@@ -43,7 +43,7 @@ Pass `--since=<YYYY-MM-DD>` to scope to a window, `--json` for the raw report,
 |--------|-------|----------------|----------------------|
 | **Stage fire rate** | `stages_fired` / `stages_eligible` | <70% | The stage is not running when it should. This is a skill-description problem, not a skill-quality problem — fix the trigger wording before judging the stage. |
 | **Edit-after-review** | `diff_before_review` vs `diff_after_review` on judged runs | <20% | The judge panel produces findings that never change the shipped diff. The panel is theater; cut judges or cut the step. |
-| **Judge acceptance** | per judge, `accepted` / `concerns` | <15% | That judge raises concerns Brandon consistently ignores. Cut it from the roster or drop it to a cheaper model. |
+| **Judge acceptance** | per judge, `accepted` / `concerns` | <15% | That judge raises concerns the engineer consistently ignores. Cut it from the roster or drop it to a cheaper model. |
 | **First-pass approval** | `brandon_verdict == approved_first_pass` | (north star, no kill line) | Read next to median rework turns. This is the number the whole pipeline exists to move. |
 
 ## Reading the output honestly

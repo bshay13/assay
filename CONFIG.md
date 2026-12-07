@@ -61,8 +61,7 @@ GitHub Issues is **not** a supported backend. Tickets carry a `blocked_by` DAG t
 
 | String | Where | Why it's there | Safe to swap? |
 |--------|-------|----------------|---------------|
-| `Brandon` | Skills + commands | Operator-model uses the operator's name in lessons/feedback prompts. | Yes — replace globally with your name. |
-| `bpshay13@gmail.com` | Operator identity | Used in cross-channel comms skills. | Yes — replace if you use Gmail/communication skills. |
+| `the engineer` | Skills + commands | The skills address the human in the loop by role, so they read correctly for anyone. | Optional — `personalize.sh` swaps it for your name if you'd rather the prompts use it. |
 | `auto-co` | Project namespace | One of three project buckets the original author uses. | Yes — rename to one of your project codenames. |
 | `margin-invest` | Project namespace | Another project bucket. | Yes — rename. |
 | `personal` | Project namespace | Fallback bucket for anything not a named project. | Recommend keeping — every operator benefits from a personal bucket. |
@@ -73,9 +72,9 @@ GitHub Issues is **not** a supported backend. Tickets carry a `blocked_by` DAG t
 ./scripts/personalize.sh "<your-name>" "<project-1>" "<project-2>"
 ```
 
-This runs `sed` across `.claude/commands/` and `.claude/skills/` to swap:
+This runs `sed` across `.claude/` and `.agents/` to swap:
 
-- `Brandon` → `<your-name>`
+- `the engineer` (and `The engineer`, `the engineer's`, `Engineer:`) → `<your-name>`; the pattern name `engineer-in-the-loop` is left alone
 - `auto-co` → `<project-1>`
 - `margin-invest` → `<project-2>`
 
@@ -89,7 +88,7 @@ If you prefer to do it by hand:
 
 ```bash
 cd ~/repos/assay/.claude
-grep -rl "Brandon" .         # see what files contain the string
+grep -rli "the engineer" .   # see what files address the human in the loop
 grep -rl "auto-co" .
 grep -rl "margin-invest" .
 ```

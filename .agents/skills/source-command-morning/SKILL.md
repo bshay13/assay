@@ -41,15 +41,15 @@ Run steps 1-5 in parallel where possible, then synthesize in step 6.
 
 Read `$HOME/.claude/memory/global/operator-model.md`. Extract:
 - Today's date relative to any active deadlines or commitments noted.
-- "Things Brandon is currently optimizing for" section if present.
-- Top 3 "Things Brandon hates" — used to filter suggestions.
+- "Things the engineer is currently optimizing for" section if present.
+- Top 3 "Things the engineer hates" — used to filter suggestions.
 
 If file missing or malformed: log and continue. Do not block.
 
 ### Step 2: Calendar Pull
 
 Invoke Google Calendar MCP (`mcp__claude_ai_Google_Calendar__list_events`) with:
-- `timeMin`: today 00:00 in Brandon's local tz.
+- `timeMin`: today 00:00 in the engineer's local tz.
 - `timeMax`: today 23:59.
 - `calendarId`: `primary` (and any other calendars surfaced in operator-model as relevant).
 
@@ -118,9 +118,9 @@ The HIGHEST-LEVERAGE line is the single most important output. Derive it by:
 2. Yesterday's tomorrow-first-action if no fixed conflict.
 3. Otherwise: oldest `#blocker`/`#unresolved` lesson on the active project.
 4. Otherwise: oldest decaying proposal.
-5. Otherwise: ask Brandon what he wants to work on.
+5. Otherwise: ask the engineer what he wants to work on.
 
-Never recommend a pattern from the operator-model "Things Brandon hates" list.
+Never recommend a pattern from the operator-model "Things the engineer hates" list.
 
 ## Failure Modes
 
@@ -132,7 +132,7 @@ Never recommend a pattern from the operator-model "Things Brandon hates" list.
 | Proposed | Dir empty | Skip section. Continue. |
 | Session | None recent | "(clean slate)". |
 
-If ALL sources fail: surface to Brandon. Offer to run `/assay "<task>"` directly.
+If ALL sources fail: surface to the engineer. Offer to run `/assay "<task>"` directly.
 
 ## Hard Constraints
 
@@ -143,7 +143,7 @@ If ALL sources fail: surface to Brandon. Offer to run `/assay "<task>"` directly
 
 ## Coordination
 
-- `operator-model` skill: used for Brandon prefs filter.
+- `operator-model` skill: used for the engineer prefs filter.
 - `project-memory` skill: used for lessons scan.
 - `session-recall` skill: NOT invoked here (too heavy for a daily brief). /morning reads session dir directly.
 - `mcp-router`: not invoked. Calendar MCP loaded directly.

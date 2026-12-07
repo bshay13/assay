@@ -1,6 +1,6 @@
 ---
 name: session-recall
-description: Searches past sessions and project lessons for relevant prior context. Wraps the episodic-memory MCP plugin as primary backend and falls back to ripgrep across local memory if MCP is unavailable. Use when Brandon asks "have we done X before", "what did we decide about Y", "remind me how we handled Z", or "continue where we left off". Also invoke automatically when starting a task that smells familiar — pattern match against project-memory lessons and session transcripts. Returns top 3-5 matches with date, project context, and relevant excerpt. Searches in parallel across episodic-memory MCP, project lessons via project-memory skill, and session transcripts in $HOME/.claude/memory/sessions/. Combines and deduplicates results by semantic similarity. Garbage collects session transcripts older than 90 days unless tagged keep.
+description: Searches past sessions and project lessons for relevant prior context. Wraps the episodic-memory MCP plugin as primary backend and falls back to ripgrep across local memory if MCP is unavailable. Use when the engineer asks "have we done X before", "what did we decide about Y", "remind me how we handled Z", or "continue where we left off". Also invoke automatically when starting a task that smells familiar — pattern match against project-memory lessons and session transcripts. Returns top 3-5 matches with date, project context, and relevant excerpt. Searches in parallel across episodic-memory MCP, project lessons via project-memory skill, and session transcripts in $HOME/.claude/memory/sessions/. Combines and deduplicates results by semantic similarity. Garbage collects session transcripts older than 90 days unless tagged keep.
 ---
 
 # Session Recall Skill
@@ -32,7 +32,7 @@ Plus the `episodic-memory` MCP plugin's internal storage (which we do not touch 
 
 ## Trigger Patterns
 
-Auto-invoke when Brandon's message contains:
+Auto-invoke when the engineer's message contains:
 
 - "have we" or "have I" (e.g., "have we built this before")
 - "what did we" or "what did I" (e.g., "what did we decide")
@@ -49,7 +49,7 @@ Also invoke without explicit ask when:
 
 When invoked:
 
-1. Extract the core noun phrase from Brandon's message (e.g., "bond scoring formula", "auth flow refactor").
+1. Extract the core noun phrase from the engineer's message (e.g., "bond scoring formula", "auth flow refactor").
 2. Submit to all three backends in parallel.
 3. Set max results per backend: 5.
 
@@ -95,7 +95,7 @@ Check the archived-lessons.md for this project: <path>
 
 ## Manual Invocation
 
-Brandon can invoke directly with a slash command (defined elsewhere in `/recall`):
+The engineer can invoke directly with a slash command (defined elsewhere in `/recall`):
 
 - `/recall "<query>"` — full search.
 - `/recall --project=auto-co "<query>"` — restrict to one project.
@@ -137,7 +137,7 @@ If episodic-memory MCP is unreachable, log degradation and continue with ripgrep
 
 ## Hard Constraints
 
-- NEVER return more than 5 results unless Brandon explicitly asks for more.
+- NEVER return more than 5 results unless the engineer explicitly asks for more.
 - NEVER include session content from a different user's namespace (this is single-user, but enforce by always restricting to $HOME).
 - NEVER delete a session without garbage-collection check (keep tag, age, blocking-concern history).
 - ALWAYS attempt all three backends in parallel. Do not fail fast on one.
