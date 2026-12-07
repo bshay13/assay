@@ -3,7 +3,9 @@
 `gate-demo.sh` runs the commit gate in a throwaway repo: an agent commits auth
 code with no security review, the hook refuses, and the explicit
 `Security-Review: skipped` trailer is the recorded way through. The top-level
-README quotes its real output. `demo.tape` turns the same script into a GIF.
+README quotes its real output. `render_gif.py` replays that output as `assay.gif` using only Pillow, and
+`demo.tape` does the same with [vhs](https://github.com/charmbracelet/vhs) if you prefer a
+real terminal recording.
 
 ## Recording
 
