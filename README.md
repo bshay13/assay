@@ -9,6 +9,10 @@ Assay — a delivery lifecycle that assays AI-generated code before it merges. G
 
 **Agents write code fast, then write tests that agree with it. Assay makes them prove the work before it merges: a failing test first, a judge panel that has to cite real lines, and a git hook that refuses a security-relevant commit nobody reviewed.**
 
+![The commit gate refusing an unreviewed auth change](demo/assay.gif)
+
+<details><summary>Same thing as text</summary>
+
 ```text
 
 $ # an agent edits auth code and tries to commit
@@ -27,7 +31,9 @@ $ # the escape hatch is explicit and recorded
 committed, and the skip is in git log
 ```
 
-<sub>Real output of [`demo/gate-demo.sh`](./demo/gate-demo.sh). The hook runs its own detector on the staged diff, so it still fires when the agent never ran a review.</sub>
+</details>
+
+<sub>Replayed from the real output of [`demo/gate-demo.sh`](./demo/gate-demo.sh). The hook runs its own detector on the staged diff, so it still fires when the agent never ran a review.</sub>
 
 **Try it in two commands**
 
@@ -122,7 +128,7 @@ Every judge runs in a fresh context and answers on two axes — **standards** (d
 
 ## Demo
 
-The block at the top is the commit gate for real. To record a GIF of it, run `vhs demo/demo.tape` (see [demo/](./demo/README.md)). The previous recording was removed because it predated the rename from `claude-ship` and showed shell errors.
+The GIF at the top is generated, not hand-made: `python3 demo/render_gif.py` runs the commit gate in a throwaway repo and replays its real output (needs only Pillow). See [demo/](./demo/README.md).
 
 ## What you get
 
