@@ -1,7 +1,16 @@
 ---
 name: spec-builder
-description: Transforms a fuzzy goal into a crisp, /assay-consumable spec via a relentless grilling session — one question at a time, each with a recommended answer, until Brandon's mental model and Codex's agree. Wires divergent framing, the grill loop, and operator-model (Brandon's constraint bias) into a single interview that produces a 1-page spec at $HOME/.Codex/memory/projects/<ns>/specs/<spec-id>.md with status draft|approved|shipped. Use when Brandon types /spec, when a /assay task arrives without measurable success criteria, when Brandon says "I want to build X but I'm not sure what", or when an idea has been kicking around long enough to deserve a written hypothesis. Output feeds /to-tickets for vertical slicing. Coordinates with project-memory (loads relevant prior lessons), session-recall (surfaces prior similar specs), context-glossary (terms coined during the grill), and judge-panel (risk-tier classification for downstream /assay). Pinned. Never silently overwrites an existing spec — collisions get a numeric suffix.
+description: Transforms a fuzzy goal into a crisp, /assay-consumable spec via a relentless grilling session — one question at a time, each with a recommended answer, until Brandon's mental model and Claude's agree. Wires divergent framing, the grill loop, and operator-model (Brandon's constraint bias) into a single interview that produces a 1-page spec at $HOME/.claude/memory/projects/<ns>/specs/<spec-id>.md with status draft|approved|shipped. Use when Brandon types /spec, when a /assay task arrives without measurable success criteria, when Brandon says "I want to build X but I'm not sure what", or when an idea has been kicking around long enough to deserve a written hypothesis. Output feeds /to-tickets for vertical slicing. Coordinates with project-memory (loads relevant prior lessons), session-recall (surfaces prior similar specs), context-glossary (terms coined during the grill), and judge-panel (risk-tier classification for downstream /assay). Pinned. Never silently overwrites an existing spec — collisions get a numeric suffix.
 ---
+
+> **Codex notes (generated; edit the `.claude/` source, not this file).**
+> - Where this document says to dispatch a subagent or use the Agent tool, Codex
+>   has no equivalent: run that step yourself, sequentially, in a clean pass, and
+>   keep its output separate from your working notes.
+> - Model aliases `opus` / `sonnet` / `haiku` mean "the most capable / the default /
+>   the fastest model available to you". Use the closest you have.
+> - Runtime state lives under `~/.claude/` on every surface; do not create a
+>   second state directory.
 
 # spec-builder
 
@@ -42,8 +51,8 @@ If mode is `list`, `show`, `approve`, or `revise`: jump to the corresponding sec
 
 ### Step 2: DETECT NAMESPACE
 
-Use the project detection rules from `~/.Codex/AGENTS.md`:
-1. `.Codex/project-name` file (walk up to $HOME).
+Use the project detection rules from `~/.claude/AGENTS.md`:
+1. `.claude/project-name` file (walk up to $HOME).
 2. `git remote -v` pattern match (`auto-co`, `margin-invest`).
 3. cwd path match (`/auto-co/`, `/margin-invest/`, `/margin_invest/`, `/margin-invest-backtest/`).
 4. Fallback: `personal`.
@@ -56,7 +65,7 @@ If `--namespace=` flag is set, override and log.
 
 In parallel:
 1. **operator-model** — load Brandon's preferences. Pull the relevant section based on the goal's category (technical / business / process). Pull all "Things Brandon Hates" entries unconditionally.
-2. **project-memory** — load last 50 lessons from `$HOME/.Codex/memory/projects/<ns>/lessons.md`. Surface 3-5 most relevant to the fuzzy goal.
+2. **project-memory** — load last 50 lessons from `$HOME/.claude/memory/projects/<ns>/lessons.md`. Surface 3-5 most relevant to the fuzzy goal.
 3. **session-recall** — search for prior specs with overlapping keywords. If a prior spec exists for a similar goal, surface its `spec-id` and status before continuing.
 
 If session-recall finds a prior spec with status `draft` or `approved` on the same topic: stop and ask Brandon "Looks like spec `<spec-id>` covers similar ground (status: `<status>`). Revise it, or write a new one?" Default action: revise existing.
@@ -91,7 +100,7 @@ produces a spec that agrees with itself and nothing else.
 
 The purpose is not to fill in sections. It is to **align two mental models**
 before a line of code exists. A grilled spec exposes the edge cases neither
-Brandon nor Codex had considered — whether a feature is retroactive, what
+Brandon nor Claude had considered — whether a feature is retroactive, what
 happens to existing rows, which of two plausible readings of "done" is meant.
 Those are exactly the questions that, unasked, become a rewrite in Step 9.
 
@@ -115,7 +124,7 @@ and the grill did nothing.
 **Exit condition** — all three must hold:
 
 - Every section of the spec template can be filled without guessing.
-- Codex can state the change's edge cases back to Brandon and Brandon agrees.
+- Claude can state the change's edge cases back to Brandon and Brandon agrees.
 - The last three questions produced no new information.
 
 Then state: "I think I have it. Here's what I heard —" and summarize in 5
@@ -157,7 +166,7 @@ Generate the spec markdown using the template in the "Spec Template" section bel
 - `created`: today's date.
 - `namespace`: from Step 2.
 - `status`: `draft`.
-- `risk-tier`: classify using the rules from `~/.Codex/AGENTS.md` Risk Tiers section. If `--risk=` flag set, override.
+- `risk-tier`: classify using the rules from `~/.claude/AGENTS.md` Risk Tiers section. If `--risk=` flag set, override.
 
 Title is generated from the picked framing in Step 4, max 8 words.
 
@@ -167,7 +176,7 @@ Show the full spec to Brandon. Ask:
 
 ```
 Spec written: <spec-id>
-Path: $HOME/.Codex/memory/projects/<ns>/specs/<spec-id>.md
+Path: $HOME/.claude/memory/projects/<ns>/specs/<spec-id>.md
 Status: draft
 
 Options:
@@ -181,11 +190,11 @@ Default response: `draft`. Brandon must explicitly type `approve` to flip status
 
 ### Step 8: WRITE
 
-Create directory if missing: `$HOME/.Codex/memory/projects/<ns>/specs/`.
+Create directory if missing: `$HOME/.claude/memory/projects/<ns>/specs/`.
 
-Write the spec to `$HOME/.Codex/memory/projects/<ns>/specs/<spec-id>.md`.
+Write the spec to `$HOME/.claude/memory/projects/<ns>/specs/<spec-id>.md`.
 
-If status is `approved`: also append a one-line entry to `$HOME/.Codex/memory/projects/<ns>/specs/_index.md`:
+If status is `approved`: also append a one-line entry to `$HOME/.claude/memory/projects/<ns>/specs/_index.md`:
 ```
 | <spec-id> | <title> | <risk-tier> | approved | <created> | unset |
 ```
@@ -294,7 +303,7 @@ Show all specs in current namespace as a table:
 | spec-id | title | tier | status | created | shipped-at |
 ```
 
-Source: `$HOME/.Codex/memory/projects/<ns>/specs/_index.md` if present, otherwise scan the directory and reconstruct.
+Source: `$HOME/.claude/memory/projects/<ns>/specs/_index.md` if present, otherwise scan the directory and reconstruct.
 
 `--status=<status>` filters. `--namespace=all` shows across all namespaces.
 

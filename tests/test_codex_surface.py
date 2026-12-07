@@ -25,3 +25,31 @@ def test_codex_supporting_skills_have_frontmatter():
         frontmatter = parse_frontmatter(skill_file.read_text())
         assert frontmatter and frontmatter.get("name"), f"missing frontmatter: {skill_file}"
         assert frontmatter.get("description"), f"missing description: {skill_file}"
+
+
+def test_codex_surface_is_generated_from_claude_source():
+    """`.agents/skills` must equal what the generator renders. Edit `.claude/`, then
+    run `python3 scripts/build_codex_surface.py`."""
+    import subprocess
+    import sys
+
+    r = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "build_codex_surface.py"), "--check"],
+        capture_output=True,
+        text=True,
+    )
+    assert r.returncode == 0, r.stderr
+
+
+def test_codex_surface_has_no_split_brain_state_paths():
+    leaks = [
+        str(p.relative_to(ROOT))
+        for p in CODEX_SKILLS.rglob("*.md")
+        if ".Codex" in p.read_text() or "~/.codex" in p.read_text()
+    ]
+    assert not leaks, f"state must stay under ~/.claude on every surface: {leaks}"
+
+
+def test_every_command_has_a_codex_skill():
+    for cmd in (ROOT / ".claude" / "commands").glob("*.md"):
+        assert (CODEX_SKILLS / f"source-command-{cmd.stem}" / "SKILL.md").is_file(), cmd.stem

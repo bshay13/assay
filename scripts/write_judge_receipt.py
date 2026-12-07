@@ -12,10 +12,9 @@ import datetime as dt
 import hashlib
 import json
 import pathlib
-import subprocess
 import sys
 
-RECEIPT = pathlib.Path(".assay/judge-receipt.json")
+from check_mandatory_judges import repo_root, staged_diff
 
 
 def main(state_path: str) -> int:
@@ -41,23 +40,16 @@ def main(state_path: str) -> int:
         )
         return 1
 
-    # Third instance of this call in the tree. Without `errors=` a staged diff
-    # containing one non-UTF-8 byte crashes here, so a receipt could never be
-    # minted for it -- the gate would then refuse that commit forever with no
-    # way forward but the trailer.
-    diff = subprocess.run(
-        ["git", "diff", "--cached"],
-        capture_output=True,
-        text=True,
-        errors="replace",
-        check=True,
-    ).stdout
+    diff = staged_diff()
     if not diff:
         print("write_judge_receipt: nothing staged; stage the changeset first", file=sys.stderr)
         return 1
 
-    RECEIPT.parent.mkdir(parents=True, exist_ok=True)
-    RECEIPT.write_text(
+    # Anchored at the repo root: the gate reads from there, so a receipt minted
+    # from a subdirectory must land in the same place.
+    receipt = repo_root() / ".assay" / "judge-receipt.json"
+    receipt.parent.mkdir(parents=True, exist_ok=True)
+    receipt.write_text(
         json.dumps(
             {
                 "diff_sha256": hashlib.sha256(diff.encode()).hexdigest(),
@@ -68,7 +60,7 @@ def main(state_path: str) -> int:
         )
         + "\n"
     )
-    print(f"write_judge_receipt: {len(judges)} judge(s) -> {RECEIPT}")
+    print(f"write_judge_receipt: {len(judges)} judge(s) -> {receipt}")
     return 0
 
 

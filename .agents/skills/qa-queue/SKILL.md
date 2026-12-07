@@ -1,7 +1,16 @@
 ---
 name: qa-queue
-description: Runs the hands-on quality pass that automation cannot do — pulling a shipped slice, actually using it, and turning what Brandon notices into new tickets rather than fixing it in a bloated context. Automated end-to-end coverage produces software that is technically correct and tasteless; the judgment about whether a thing feels right is the one input an agent cannot generate. Use when Brandon types /qa, when a ticket lands in needs-qa after commit, when he says "let me try it" or "this feels off", or when a batch from /implement finishes and the queue has entries. Reads qa.queue from ~/.Codex/assay.config.json. Never fixes anything itself.
+description: Runs the hands-on quality pass that automation cannot do — pulling a shipped slice, actually using it, and turning what Brandon notices into new tickets rather than fixing it in a bloated context. Automated end-to-end coverage produces software that is technically correct and tasteless; the judgment about whether a thing feels right is the one input an agent cannot generate. Use when Brandon types /qa, when a ticket lands in needs-qa after commit, when he says "let me try it" or "this feels off", or when a batch from /implement finishes and the queue has entries. Reads qa.queue from ~/.claude/assay.config.json. Never fixes anything itself.
 ---
+
+> **Codex notes (generated; edit the `.claude/` source, not this file).**
+> - Where this document says to dispatch a subagent or use the Agent tool, Codex
+>   has no equivalent: run that step yourself, sequentially, in a clean pass, and
+>   keep its output separate from your working notes.
+> - Model aliases `opus` / `sonnet` / `haiku` mean "the most capable / the default /
+>   the fastest model available to you". Use the closest you have.
+> - Runtime state lives under `~/.claude/` on every surface; do not create a
+>   second state directory.
 
 # qa-queue
 
@@ -79,7 +88,7 @@ Use the `run` skill when the project has a launch path it already knows.
 
 ### Step 3: OBSERVE
 
-Brandon uses it. Codex stays quiet unless asked. Do **not** narrate what should
+Brandon uses it. Claude stays quiet unless asked. Do **not** narrate what should
 happen — that primes him to see it, and the whole value of this step is an
 unprimed reaction.
 

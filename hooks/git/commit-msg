@@ -17,9 +17,6 @@ set -u
 # Every path that fails WITHOUT a verdict must print this. Exit 1 alone means
 # "the gate ran and refused", which suppresses it -- that distinction has now
 # been got wrong twice, so the text lives in one function called from both.
-# Every path that fails WITHOUT a verdict must print this. Exit 1 alone means
-# "the gate ran and refused", which suppresses it -- that distinction has now
-# been got wrong twice, so the text lives in one function called from both.
 #
 # Built from `echo` rather than a `cat` heredoc on purpose: this function exists
 # for broken-environment failures, and a heredoc needs /bin/cat on PATH. With
@@ -32,7 +29,9 @@ escape() {
     echo "  - a corrupt or truncated .assay/judge-receipt.json" >&2
     echo "      delete it, then re-mint:" >&2
     echo "      python3 scripts/write_judge_receipt.py <state.json>" >&2
-    echo "  - python3 not on PATH, or scripts/ missing at this revision" >&2
+    echo "  - no Python 3.11+ on PATH (tried python3.13, python3.12, python3.11, python3)" >&2
+    echo "      install one, e.g. brew install python@3.13 or: uv python install 3.13" >&2
+    echo "  - scripts/ missing at this revision" >&2
     echo "  - git not on PATH" >&2
     echo "" >&2
     echo "  To commit anyway, once:" >&2
@@ -42,7 +41,29 @@ escape() {
 
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || { escape; exit 1; }
 
-python3 "$ROOT/scripts/check_mandatory_judges.py" "$1"
+# Run the scripts that ship next to this hook, not ones in the repo being
+# committed. That lets one clone of assay guard any repo
+# (`git config core.hooksPath /path/to/assay/hooks/git`) and keeps the gate's
+# code out of reach of the changes it is judging. Fall back to the repo's own
+# scripts/ for installs that copied the hook without the rest.
+HERE=$(cd "$(dirname "$0")" 2>/dev/null && pwd)
+SCRIPTS="$HERE/../../scripts"
+[ -f "$SCRIPTS/check_mandatory_judges.py" ] || SCRIPTS="$ROOT/scripts"
+
+# The scripts need Python 3.11+ (datetime.UTC, zip(strict=)). Stock macOS ships
+# 3.9 as python3, which would crash every commit with a misleading message, so
+# pick the first interpreter that is new enough instead of trusting python3.
+PY=""
+for cand in python3.13 python3.12 python3.11 python3; do
+    if command -v "$cand" >/dev/null 2>&1 &&
+       "$cand" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)' 2>/dev/null; then
+        PY="$cand"
+        break
+    fi
+done
+[ -n "$PY" ] || { escape; exit 1; }
+
+"$PY" "$SCRIPTS/check_mandatory_judges.py" "$1"
 status=$?
 [ $status -eq 0 ] && exit 0
 [ $status -eq 1 ] && exit 1

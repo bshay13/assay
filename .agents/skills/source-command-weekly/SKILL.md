@@ -1,11 +1,20 @@
 ---
 name: "source-command-weekly"
-description: "Sunday review — the slow loop. Detects cross-project patterns across the week's lessons, runs the full skill-curator audit, and offers per-section Notion push for team-relevant retros. Reads everything /eod wrote across the week and writes one consolidated retro file. Never auto-pushes. Use once a week (default Sunday), when Brandon says \"/weekly\" or \"run the weekly review\"."
+description: "Migrated source command `weekly`"
 ---
 
 # source-command-weekly
 
 Use this skill when the user asks to run the migrated source command `weekly`.
+
+> **Codex notes (generated; edit the `.claude/` source, not this file).**
+> - Where this document says to dispatch a subagent or use the Agent tool, Codex
+>   has no equivalent: run that step yourself, sequentially, in a clean pass, and
+>   keep its output separate from your working notes.
+> - Model aliases `opus` / `sonnet` / `haiku` mean "the most capable / the default /
+>   the fastest model available to you". Use the closest you have.
+> - Runtime state lives under `~/.claude/` on every surface; do not create a
+>   second state directory.
 
 ## Command Template
 
@@ -77,7 +86,7 @@ For each: propose to /eod-style at next session, do not auto-write. Add to retro
 
 Write to:
 ```
-$HOME/.Codex/memory/weekly/<YYYY-MM-DD>.md
+$HOME/.claude/memory/weekly/<YYYY-MM-DD>.md
 ```
 
 Filename uses today's ISO date (the Sunday). Create `memory/weekly/` dir if missing.
@@ -143,10 +152,10 @@ Final output:
   Curator proposals: <N> new, <N> aged
   Notion pushes: <pushed> / <eligible>
   Force-bypasses this week: <N> (review)
-  → $HOME/.Codex/memory/weekly/<date>.md
+  → $HOME/.claude/memory/weekly/<date>.md
 ```
 
-If curator proposed anything: add a line "Review proposals: ls $HOME/.Codex/skills/_proposed/".
+If curator proposed anything: add a line "Review proposals: ls $HOME/.claude/skills/_proposed/".
 
 ## Failure Modes
 

@@ -3,6 +3,15 @@ name: skill-curator
 description: Reviews all installed skills weekly to detect duplicates, stale, broken, and low-quality skills. Proposes consolidations, archives, and new skills from observed multi-step task patterns. Never auto-installs or auto-modifies — all changes are proposals that Brandon reviews. Tracks skill invocation counts in skill-stats.json. Delegates skill validation to plugin-dev plugin's skill-reviewer and plugin-validator agents when available. Use when /curate is invoked manually, when 7+ days have passed since last curator run (checked at end of every /assay), when Brandon asks "what skills do I have" or "audit my skills", or after a task that took 5+ tool calls and produced a generalizable pattern (proposes a new skill draft). Pinned skills are protected: judge-panel, project-memory, session-recall, operator-model, skill-curator, done-gate, commit-protocol, notion-bridge, mcp-router, spec-builder, postmortem, ticket-board, tdd-loop, qa-queue, context-glossary, architecture-scan. Never archives or modifies pinned skills.
 ---
 
+> **Codex notes (generated; edit the `.claude/` source, not this file).**
+> - Where this document says to dispatch a subagent or use the Agent tool, Codex
+>   has no equivalent: run that step yourself, sequentially, in a clean pass, and
+>   keep its output separate from your working notes.
+> - Model aliases `opus` / `sonnet` / `haiku` mean "the most capable / the default /
+>   the fastest model available to you". Use the closest you have.
+> - Runtime state lives under `~/.claude/` on every surface; do not create a
+>   second state directory.
+
 # Skill Curator: Weekly Self-Curation Loop
 
 This is the self-learning keystone. The curator makes the system get more capable over time by detecting cruft, proposing consolidations, and capturing new patterns as draft skills.
@@ -16,8 +25,8 @@ Every action the curator takes is a proposal. Brandon reviews and promotes. The 
 - Auto-installs a proposed new skill.
 
 The curator ALWAYS:
-- Writes proposals to $HOME/.Codex/skills/_proposed/.
-- Generates reports to $HOME/.Codex/memory/global/curator-report-<YYYY-MM-DD>.md.
+- Writes proposals to $HOME/.claude/skills/_proposed/.
+- Generates reports to $HOME/.claude/memory/global/curator-report-<YYYY-MM-DD>.md.
 - Surfaces proposals to Brandon for review.
 
 ## Pinned Skills (Off-Limits)
@@ -43,15 +52,15 @@ These are protected from all archive/modify proposals. They are the system's fou
 
 Proposals affecting these are silently dropped with a log entry. Brandon can modify these manually if needed.
 
-This list is mirrored in `$HOME/.Codex/AGENTS.md` under `## Pinned Custom Skills` as a second source of truth. Keep them in sync.
+This list is mirrored in `$HOME/.claude/AGENTS.md` under `## Pinned Custom Skills` as a second source of truth. Keep them in sync.
 
 ## Skill Inventory Scope
 
 The curator reviews skills in three locations:
 
-1. $HOME/.Codex/skills/<name>/SKILL.md — custom skills (this layer).
-2. Plugin-shipped skills — discovered via `Codex plugin list` and inspection of each plugin's skills/ directory.
-3. $HOME/.Codex/skills/_proposed/<name>/SKILL.md — pending proposals (curator-generated, awaiting Brandon review).
+1. $HOME/.claude/skills/<name>/SKILL.md — custom skills (this layer).
+2. Plugin-shipped skills — discovered via `claude plugin list` and inspection of each plugin's skills/ directory.
+3. $HOME/.claude/skills/_proposed/<name>/SKILL.md — pending proposals (curator-generated, awaiting Brandon review).
 
 Plugin-shipped skills are inventoried but only flagged. The curator NEVER modifies plugin-shipped skills directly — those are upstream. Brandon disables them via `/plugin disable` if not needed.
 
@@ -75,7 +84,7 @@ A skill is stale when:
 
 Action: propose archive. Write to `_proposed/_archives/<date>-<skill-name>.md` with usage history, last invocation date, and recommended action (archive vs delete vs leave-alone-but-flag).
 
-**Scope of "invocation" in skill-stats.json.** The `skill-stats-tracker.js` PostToolUse hook only counts explicit `Skill` tool calls — i.e., times Codex chose to invoke the skill mid-conversation. SessionStart-loaded skills (`superpowers:using-superpowers`, `caveman:*`, anything auto-activated via hooks or system reminders) bypass the `Skill` tool path and are NOT counted. This is intentional: those are infrastructure, not "used" skills. Stale-detection therefore measures *deliberate Codex invocation*, which is the right usage signal. An empty `skill-stats.json` after a session means zero `Skill` tool calls occurred — not a broken hook.
+**Scope of "invocation" in skill-stats.json.** The `skill-stats-tracker.js` PostToolUse hook only counts explicit `Skill` tool calls — i.e., times Claude chose to invoke the skill mid-conversation. SessionStart-loaded skills (`superpowers:using-superpowers`, `caveman:*`, anything auto-activated via hooks or system reminders) bypass the `Skill` tool path and are NOT counted. This is intentional: those are infrastructure, not "used" skills. Stale-detection therefore measures *deliberate Claude invocation*, which is the right usage signal. An empty `skill-stats.json` after a session means zero `Skill` tool calls occurred — not a broken hook.
 
 ### 3. Broken
 
@@ -100,7 +109,7 @@ Action: propose rewrite of description. Write to `_proposed/_quality/<date>-<ski
 
 ## Skill Stats Tracking
 
-The curator maintains `$HOME/.Codex/memory/global/skill-stats.json`:
+The curator maintains `$HOME/.claude/memory/global/skill-stats.json`:
 
 ```json
 {
@@ -132,7 +141,7 @@ After any task that meets ALL of these conditions:
 3. Brandon did not explicitly say "do not log this".
 4. No existing skill covers this pattern (curator checks descriptions for overlap).
 
-The curator proposes a new skill draft at `$HOME/.Codex/skills/_proposed/<proposed-name>/SKILL.md`.
+The curator proposes a new skill draft at `$HOME/.claude/skills/_proposed/<proposed-name>/SKILL.md`.
 
 The proposal must include:
 - Full YAML frontmatter (name, description).
@@ -140,7 +149,7 @@ The proposal must include:
 - A `_proposal_metadata.md` sibling file with: trigger task, lessons that motivated the proposal, expected invocation frequency, plugin dependencies, suggested location (custom skills vs plugin), Brandon-action options (promote / refine / reject).
 
 The curator NEVER moves the proposal out of _proposed/ on its own. Brandon promotes by:
-- Moving the directory: `mv $HOME/.Codex/skills/_proposed/<name>/ $HOME/.Codex/skills/<name>/`
+- Moving the directory: `mv $HOME/.claude/skills/_proposed/<name>/ $HOME/.claude/skills/<name>/`
 - Or running `/curate promote <name>` (if Brandon has set up a slash command for this).
 
 ## Plugin-Dev Delegation
@@ -157,7 +166,7 @@ If plugin-dev is missing, the curator does the validation inline with hardcoded 
 
 ## Curator Report Format
 
-After a run, the curator generates `$HOME/.Codex/memory/global/curator-report-<YYYY-MM-DD>.md`:
+After a run, the curator generates `$HOME/.claude/memory/global/curator-report-<YYYY-MM-DD>.md`:
 
 ```markdown
 # Skill Curator Report: <date>
@@ -219,26 +228,26 @@ Procedure:
 4. **Generate distractor phrases.** Derive 3–5 phrases that should NOT fire the skill but are topically adjacent (e.g., for a security-PR-reviewer skill: "review my PR for typos", "check this commit message"). Score both descriptions against distractors — *low* match is the desired outcome (false-positive avoidance).
 5. **Bug detection.** Flag any of:
    - Description trigger phrases that the description itself fails to match (self-inconsistency).
-   - Description over 1024 chars (skill-stats hook + Codex limit).
+   - Description over 1024 chars (skill-stats hook + Claude Code limit).
    - Description without any imperative verb or "use when" clause (Anthropic-style: agents need explicit usage heuristics).
    - Description that overlaps >70% by keyword with another skill's description (duplicate risk — surface both).
 6. **Report.** Append a `_test_report.md` sibling to the proposal:
 
    ```markdown
    # Tool-Testing Report: <skill-name>
-
+   
    Generated: <ISO timestamp>
    Mode: <new-skill | quality-rewrite | broken-fix>
-
+   
    ## Trigger accuracy
    - Current description: <current_pass>/<total> on trigger phrases, <distractor_pass>/<distractor_total> false-positives.
    - Proposed description: <proposed_pass>/<total> on trigger phrases, <distractor_pass>/<distractor_total> false-positives.
    - Delta: +<n> trigger / -<n> false-positive (positive = better).
-
+   
    ## Bugs found
    - <bug 1>
    - <bug 2>
-
+   
    ## Brandon decision
    - [ ] Adopt proposed
    - [ ] Keep current
@@ -258,7 +267,7 @@ Limitation acknowledged: this flow does NOT routinely test installed pinned skil
 
 ## Postmortem Skip Analytics
 
-The curator reads `$HOME/.Codex/memory/global/postmortem-skipped-log.md` on every full run. Format per line: `<ISO-timestamp> | <failure_step> | <reason>`. The file is append-only and written by the `postmortem` skill when Brandon explicitly skips a postmortem.
+The curator reads `$HOME/.claude/memory/global/postmortem-skipped-log.md` on every full run. Format per line: `<ISO-timestamp> | <failure_step> | <reason>`. The file is append-only and written by the `postmortem` skill when Brandon explicitly skips a postmortem.
 
 For each curator pass:
 
@@ -292,7 +301,7 @@ The skip log itself is never modified by the curator. Read-only.
 The curator runs in these scenarios:
 
 1. **Manual** — Brandon runs `/curate` (slash command defined separately).
-2. **Scheduled** — At end of every `/assay`, check `$HOME/.Codex/memory/global/last-curator-run.txt`. If 7+ days have passed (or file does not exist), trigger a background curator pass after the ship completes.
+2. **Scheduled** — At end of every `/assay`, check `$HOME/.claude/memory/global/last-curator-run.txt`. If 7+ days have passed (or file does not exist), trigger a background curator pass after the ship completes.
 3. **Post-task proposal** — After any task meeting the self-creation criteria above, run only the propose-new-skill flow (not full audit).
 
 `last-curator-run.txt` contains a single ISO timestamp updated at the end of each full run.
@@ -318,7 +327,7 @@ Modes:
 Required: none. Curator runs with pure filesystem + skill-stats.json.
 Enhanced by:
 - `plugin-dev` (validator/reviewer/agent-creator agents).
-- `Codex-md-management` (cross-references project AGENTS.md files for project-specific skill candidates).
+- `claude-md-management` (cross-references project AGENTS.md files for project-specific skill candidates).
 - ripgrep (fast skill content search).
 
 ## Hard Constraints

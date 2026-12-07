@@ -1,7 +1,16 @@
 ---
 name: ticket-board
-description: Slices an approved spec into thin vertical tickets and maintains them as a DAG. A vertical slice crosses every layer the feature touches — storage, logic, interface — so it is independently testable and yields integrated feedback immediately; horizontal slices (all the schema first, then all the endpoints) hide integration failures until the last step. Each ticket declares what blocks it, which is what lets /implement pick safely and run independent slices in parallel on separate branches. Use when Brandon types /to-tickets, when an approved spec is bigger than one commit, when /assay finds a task needs more than one reviewable diff, or when QA findings need to re-enter the queue as blocking work. Backend and path come from ~/.Codex/assay.config.json. Read/write on tickets; never edits code.
+description: Slices an approved spec into thin vertical tickets and maintains them as a DAG. A vertical slice crosses every layer the feature touches — storage, logic, interface — so it is independently testable and yields integrated feedback immediately; horizontal slices (all the schema first, then all the endpoints) hide integration failures until the last step. Each ticket declares what blocks it, which is what lets /implement pick safely and run independent slices in parallel on separate branches. Use when Brandon types /to-tickets, when an approved spec is bigger than one commit, when /assay finds a task needs more than one reviewable diff, or when QA findings need to re-enter the queue as blocking work. Backend and path come from ~/.claude/assay.config.json. Read/write on tickets; never edits code.
 ---
+
+> **Codex notes (generated; edit the `.claude/` source, not this file).**
+> - Where this document says to dispatch a subagent or use the Agent tool, Codex
+>   has no equivalent: run that step yourself, sequentially, in a clean pass, and
+>   keep its output separate from your working notes.
+> - Model aliases `opus` / `sonnet` / `haiku` mean "the most capable / the default /
+>   the fastest model available to you". Use the closest you have.
+> - Runtime state lives under `~/.claude/` on every surface; do not create a
+>   second state directory.
 
 # ticket-board
 
@@ -46,7 +55,7 @@ slicing wearing a hat.
 
 ## Config
 
-Read from `~/.Codex/assay.config.json` via `scripts/assay_config.py`:
+Read from `~/.claude/assay.config.json` via `scripts/assay_config.py`:
 
 ```
 tickets.backend   repo-files (default) | memory-dir
@@ -55,7 +64,7 @@ tickets.path      docs/tickets   — relative to repo root; repo-files only
 
 - **repo-files** — `<repo-root>/<tickets.path>/`. Versioned with the code the
   tickets describe; visible in review; survives a machine.
-- **memory-dir** — `$HOME/.Codex/memory/projects/<ns>/tickets/`. Keeps
+- **memory-dir** — `$HOME/.claude/memory/projects/<ns>/tickets/`. Keeps
   work-in-progress out of the repo. Namespace detected by the project-memory
   rules.
 

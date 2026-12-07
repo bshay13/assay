@@ -1,6 +1,6 @@
 [project]
 name = "assay"
-version = "0.1.1"
+version = "0.2.0"
 description = "A 14-step ship pipeline orchestrator for Claude Code and ChatGPT/Codex — fuzzy goal → crisp spec → risk-classified plan → judge-reviewed diff → engineer-in-the-loop commit → captured lessons."
 readme = "README.md"
 requires-python = ">=3.13"
@@ -10,8 +10,8 @@ keywords = ["claude-code", "plugin", "orchestrator", "agents", "code-review"]
 dependencies = []
 
 [project.urls]
-Homepage = "https://github.com/shadybad/assay"
-Repository = "https://github.com/shadybad/assay"
+Homepage = "https://github.com/bshay13/assay"
+Repository = "https://github.com/bshay13/assay"
 
 # Assay ships markdown commands + skills + shell hooks — there is no
 # importable Python package. The Python toolchain exists only to validate the

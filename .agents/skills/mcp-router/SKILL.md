@@ -3,6 +3,15 @@ name: mcp-router
 description: Task-aware MCP loading. Classifies the current task into categories (coding, research, design, GTM, ops, finance, content, communication, debugging) and loads only the MCPs relevant to that category. Never loads all MCPs at once even though caveman compression mitigates per-MCP token cost. Use at the start of every task before invoking any MCP-backed tool, when Brandon explicitly names a service (override and load that MCP regardless of category), or when /assay begins its execute phase. Loads MCPs in priority order within each category. Returns the list of loaded MCPs so other skills know what is available. Gracefully handles missing or disconnected MCPs by routing around them and logging. Coordinates with caveman plugin for tool-description compression on loaded MCPs.
 ---
 
+> **Codex notes (generated; edit the `.claude/` source, not this file).**
+> - Where this document says to dispatch a subagent or use the Agent tool, Codex
+>   has no equivalent: run that step yourself, sequentially, in a clean pass, and
+>   keep its output separate from your working notes.
+> - Model aliases `opus` / `sonnet` / `haiku` mean "the most capable / the default /
+>   the fastest model available to you". Use the closest you have.
+> - Runtime state lives under `~/.claude/` on every surface; do not create a
+>   second state directory.
+
 # MCP Router Skill
 
 Loads only the MCPs relevant to the current task. Prevents context bloat from 26+ MCPs being available when only 3 are needed.
@@ -111,7 +120,7 @@ MCPs:
 
 Regardless of category, these are always considered available (lightweight, broadly useful):
 
-- `ecc:memory` — Codex's working memory.
+- `ecc:memory` — Claude's working memory.
 - `prompts.chat` — prompt and skill marketplace.
 
 These are not "loaded" in the heavy sense; they are available because their cost is minimal.
@@ -134,7 +143,7 @@ These are not "loaded" in the heavy sense; they are available because their cost
 After classifying:
 
 1. List the MCPs to load.
-2. Check each MCP's connection status via `Codex mcp list`.
+2. Check each MCP's connection status via `claude mcp list`.
 3. For each connected MCP, ensure it is active in the current session.
 4. For disconnected MCPs:
    - If critical to category (top 3 in the list), surface to Brandon: "MCP <name> is disconnected. (a) attempt reconnect, (b) continue without, (c) abort task."
@@ -160,7 +169,7 @@ When /assay is invoked with explicit MCP control:
 
 The `caveman` plugin compresses tool descriptions for loaded MCPs. Router does not need to invoke caveman directly — caveman's MCP middleware runs automatically. Router only needs to ensure caveman is healthy:
 
-`Codex plugin list 2>&1 | grep caveman | grep enabled`
+`claude plugin list 2>&1 | grep caveman | grep enabled`
 
 If caveman is disabled, warn Brandon: each MCP loaded will cost more tokens.
 
