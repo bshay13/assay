@@ -21,6 +21,7 @@ from __future__ import annotations
 import hashlib
 import pathlib
 import re
+import subprocess
 import sys
 from dataclasses import dataclass
 
@@ -232,6 +233,9 @@ def _added_lines(staged_diff: str) -> list[str]:
     ]
 
 
+_RENAME_LINE = re.compile(r"^(?:rename|copy) (?:from|to) (.+)$", re.MULTILINE)
+
+
 def _changed_paths(staged_diff: str) -> list[str] | None:
     r"""Paths in the diff, or None when the header cannot be parsed.
 
@@ -239,13 +243,27 @@ def _changed_paths(staged_diff: str) -> list[str] | None:
     a space, the conventional `^diff --git a/(\S+)` pattern matches nothing --
     and a detector that silently sees zero files inside a fail-closed gate is a
     fail-open. The caller treats None as "assume security-relevant".
+
+    A rename or copy has different names on the two sides of the header, so the
+    same-path match cannot apply. Its `rename from` / `rename to` lines name both
+    paths exactly, and BOTH are returned: moving a file out of `auth/` is as
+    security-relevant as moving one in. A quoted path (git C-quotes unusual
+    bytes) is not parsed; that still falls through to None.
     """
-    headers = re.findall(r"^diff --git (.+)$", staged_diff, re.MULTILINE)
-    if not headers:
+    blocks = re.split(r"^(?=diff --git )", staged_diff, flags=re.MULTILINE)
+    blocks = [b for b in blocks if b.startswith("diff --git ")]
+    if not blocks:
         return None if staged_diff.strip() else []
 
     paths: list[str] = []
-    for header in headers:
+    for block in blocks:
+        header = block.split("\n", 1)[0][len("diff --git ") :]
+        moved = _RENAME_LINE.findall(block)
+        if moved:
+            if any(m.startswith('"') for m in moved):
+                return None
+            paths.extend(moved)
+            continue
         # `a/x b/x`, or `x x` under diff.noprefix. Take the first half, which is
         # exactly half the header when both sides name the same path.
         match = re.match(r"^(?:a/)?(.+?) (?:b/)?\1$", header)
@@ -253,6 +271,37 @@ def _changed_paths(staged_diff: str) -> list[str] | None:
             return None
         paths.append(match.group(1))
     return paths
+
+
+def repo_root() -> pathlib.Path:
+    """The repository root, so the receipt lives at one place from any cwd."""
+    return pathlib.Path(
+        subprocess.run(
+            ["git", "rev-parse", "--show-toplevel"],
+            capture_output=True,
+            text=True,
+            errors="replace",
+            check=True,
+        ).stdout.strip()
+    )
+
+
+def staged_diff() -> str:
+    """The staged diff, with every user-config knob that changes its text pinned.
+
+    The gate and the receipt minter must hash byte-identical text. `color.ui`,
+    `diff.external` and textconv drivers all change `git diff` output, and an
+    external diff tool would also execute from inside a hook. `errors="replace"`
+    is not cosmetic: one non-UTF-8 byte would otherwise raise a
+    UnicodeDecodeError whose repr embeds the whole staged diff, secrets included.
+    """
+    return subprocess.run(
+        ["git", "diff", "--cached", "--no-color", "--no-ext-diff", "--no-textconv"],
+        capture_output=True,
+        text=True,
+        errors="replace",
+        check=True,
+    ).stdout
 
 
 #: Shape -> human name. The evidence string is printed to stderr from a git
@@ -375,7 +424,6 @@ def _gitleaks_flags(staged_diff: str) -> bool:
     a commit hook.
     """
     import shutil
-    import subprocess
 
     if not shutil.which("gitleaks"):
         return False
@@ -500,7 +548,6 @@ def _main(argv: list[str]) -> int:
     abstraction for exactly one caller.
     """
     import json
-    import subprocess
 
     if len(argv) < 2:
         print("mandatory-judge gate: no commit message file given", file=sys.stderr)
@@ -510,27 +557,8 @@ def _main(argv: list[str]) -> int:
     # were caught leaking. Relying on the handler's type-name-only print as the
     # sole defence is one layer; this is the other. The missed-twin pattern has
     # recurred twice here, so the rule is now all of them, always.
-    root = pathlib.Path(
-        subprocess.run(
-            ["git", "rev-parse", "--show-toplevel"],
-            capture_output=True,
-            text=True,
-            errors="replace",
-            check=True,
-        ).stdout.strip()
-    )
-    # `errors="replace"` is not cosmetic. Without it one non-UTF-8 byte in the
-    # staged diff raises UnicodeDecodeError, whose repr embeds the ENTIRE
-    # offending bytes object -- so the handler below would print the whole
-    # staged diff, live credentials and all, to stderr. The gitleaks call above
-    # already learned this; this is its twin, missed on the first pass.
-    diff = subprocess.run(
-        ["git", "diff", "--cached"],
-        capture_output=True,
-        text=True,
-        errors="replace",
-        check=True,
-    ).stdout
+    root = repo_root()
+    diff = staged_diff()
     receipt_path = root / ".assay" / "judge-receipt.json"
     receipt = (
         json.loads(receipt_path.read_text(encoding="utf-8", errors="replace"))
