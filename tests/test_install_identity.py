@@ -55,7 +55,9 @@ def test_personalize_handles_special_chars_in_both_surfaces(repo_copy, tmp_path)
     (tmp_path / "home" / ".claude").mkdir(parents=True)
     r = subprocess.run(
         ["bash", str(repo_copy / "scripts" / "personalize.sh"), "R&D/Dana", "Acme/Co", "a.b"],
-        capture_output=True, text=True, env=env,
+        capture_output=True,
+        text=True,
+        env=env,
     )
     assert r.returncode == 0, r.stderr + r.stdout
     for d in (".claude", ".agents"):
