@@ -1,6 +1,6 @@
 ---
 name: context-glossary
-description: Maintains a project's ubiquitous language — a CONTEXT.md glossary of the terms this codebase uses for its own concepts, plus architecture decision records for the choices that are hard to explain twice. Naming a complex behavior once ("materialization cascade") and reusing that name keeps prompts short, keeps code naming consistent, and stops every future session from re-deriving the same explanation. Use when Brandon types /context, when a grilling session coins a term, when a shipped diff introduces a concept with no agreed name, when Claude finds itself explaining the same mechanism a second time, or when a decision gets made that a future reader would otherwise reverse by accident. Reads glossary.path and glossary.adr_path from ~/.claude/assay.config.json. Never rewrites an existing entry without showing the diff; never invents terms the code does not use.
+description: Maintains a project's ubiquitous language — a CONTEXT.md glossary of the terms this codebase uses for its own concepts, plus architecture decision records for the choices that are hard to explain twice. Naming a complex behavior once ("materialization cascade") and reusing that name keeps prompts short, keeps code naming consistent, and stops every future session from re-deriving the same explanation. Use when the engineer types /context, when a grilling session coins a term, when a shipped diff introduces a concept with no agreed name, when Claude finds itself explaining the same mechanism a second time, or when a decision gets made that a future reader would otherwise reverse by accident. Reads glossary.path and glossary.adr_path from ~/.claude/assay.config.json. Never rewrites an existing entry without showing the diff; never invents terms the code does not use.
 ---
 
 > **Codex notes (generated; edit the `.claude/` source, not this file).**
@@ -40,7 +40,7 @@ Both are per-install. Never hardcode either path.
 
 ## When to invoke
 
-- Brandon types `/context` in any form.
+- The engineer types `/context` in any form.
 - **During grilling** (`/spec`): the interview coins or clarifies a term.
   spec-builder hands candidate terms here rather than burying them in the spec.
 - **After a ship** (`/assay` Step 12 LEARN): the diff introduced a concept the
@@ -89,7 +89,7 @@ Rules for an entry:
    with no stated exclusion is a synonym, not a definition, and will drift.
 2. **In code is required.** A glossary term that names nothing greppable is
    vocabulary theater. If nothing in the code carries the name, the entry is a
-   rename proposal — say so explicitly and let Brandon accept or decline.
+   rename proposal — say so explicitly and let the engineer accept or decline.
 3. **Definitions are behavioral, not structural.** "The chain that fires
    when…" survives a refactor; "the three functions in cascade.py" does not.
 4. **No entry for a term the codebase already makes obvious.** `retry`,
@@ -139,7 +139,7 @@ is worse than none, because now prompts have to pick.
 
 ### Step 3: GATHER CANDIDATES (mode-dependent)
 
-- `add` — the term Brandon named.
+- `add` — the term the engineer named.
 - `extract` — read `git diff` (or the session transcript with `--session`).
   Look for: a multi-word phrase repeated 3+ times, a function or type name
   that needed a comment to explain what it is, and any concept the diff's own
@@ -152,7 +152,7 @@ Cap candidates at 5 per run. A 20-term dump is never reviewed; five are.
 ### Step 4: INTERVIEW
 
 For each candidate, one question at a time, each with a recommended answer
-Brandon can accept with `y`:
+The engineer can accept with `y`:
 
 1. "Is this a real term, or incidental phrasing?" (drop / keep)
 2. "What is it *not*?" — recommend the nearest concept it gets confused with.
@@ -182,7 +182,7 @@ body and the new body side by side and requires explicit approval.
   like a domain concept and has no entry.
 - **Colliding** — two entries whose Is/Is not overlap. Merge candidates.
 
-Lint is read-only. Output a table; let Brandon pick what to act on.
+Lint is read-only. Output a table; let the engineer pick what to act on.
 
 ## Integration
 

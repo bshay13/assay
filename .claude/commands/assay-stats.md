@@ -1,6 +1,6 @@
 ---
 name: assay-stats
-description: Report whether /assay is actually earning its cost. Reads the run log written by /assay Step 14b and computes four metrics — stage fire rate, edit-after-review rate, per-judge acceptance, and first-pass approval — each with a kill threshold and an explicit sample size. Use when Brandon asks "is /assay working", "which judges are worth keeping", "is the judge panel doing anything", or before pruning the judge roster. Read-only; never modifies the log.
+description: Report whether /assay is actually earning its cost. Reads the run log written by /assay Step 14b and computes four metrics — stage fire rate, edit-after-review rate, per-judge acceptance, and first-pass approval — each with a kill threshold and an explicit sample size. Use when the engineer asks "is /assay working", "which judges are worth keeping", "is the judge panel doing anything", or before pruning the judge roster. Read-only; never modifies the log.
 argument-hint: [--since=<YYYY-MM-DD>] [--json] [--log=<path>]
 ---
 
@@ -29,7 +29,7 @@ Pass `--since=<YYYY-MM-DD>` to scope to a window, `--json` for the raw report,
 |--------|-------|----------------|----------------------|
 | **Stage fire rate** | `stages_fired` / `stages_eligible` | <70% | The stage is not running when it should. This is a skill-description problem, not a skill-quality problem — fix the trigger wording before judging the stage. |
 | **Edit-after-review** | `diff_before_review` vs `diff_after_review` on judged runs | <20% | The judge panel produces findings that never change the shipped diff. The panel is theater; cut judges or cut the step. |
-| **Judge acceptance** | per judge, `accepted` / `concerns` | <15% | That judge raises concerns Brandon consistently ignores. Cut it from the roster or drop it to a cheaper model. |
+| **Judge acceptance** | per judge, `accepted` / `concerns` | <15% | That judge raises concerns the engineer consistently ignores. Cut it from the roster or drop it to a cheaper model. |
 | **First-pass approval** | `brandon_verdict == approved_first_pass` | (north star, no kill line) | Read next to median rework turns. This is the number the whole pipeline exists to move. |
 
 ## Reading the output honestly

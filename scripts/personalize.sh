@@ -13,7 +13,9 @@ if [ $# -lt 1 ]; then
 Usage: ./scripts/personalize.sh "<your-name>" ["<project-1>" "<project-2>"]
 
 Replaces:
-  Brandon        -> <your-name>
+  "the engineer" -> <your-name>   (the neutral voice the skills are written in;
+                                   also "The engineer", "the engineer's", "Engineer:")
+  Brandon        -> <your-name>   (legacy copies written before the neutral voice)
   auto-co        -> <project-1> (if supplied)
   margin-invest  -> <project-2> (if supplied)
 
@@ -91,8 +93,34 @@ replace() {
   done
 }
 
+# "engineer-in-the-loop" is the name of a pattern, not a reference to a person.
+# Hide it while the role is swapped for a name, then put it back.
+protect() {
+  local f
+  for f in "${FILES[@]}"; do
+    sed "${SED_INPLACE[@]}" "s/ngineer-in-the-loop/ngineer@@ITL@@/g" "$f"
+  done
+}
+unprotect() {
+  local f
+  for f in "${FILES[@]}"; do
+    sed "${SED_INPLACE[@]}" "s/ngineer@@ITL@@/ngineer-in-the-loop/g" "$f"
+  done
+}
+
 echo "Rewriting:"
+protect
+# Longest forms first so "the engineer's" is not half-rewritten.
+replace "The engineer's" "$NAME's"
+replace "the engineer's" "$NAME's"
+replace "The engineer" "$NAME"
+replace "the engineer" "$NAME"
+replace "Engineer approval" "$NAME approval"
+replace "Engineer Approval" "$NAME approval"
+replace "Engineer decision" "$NAME decision"
+replace "Engineer:" "$NAME:"
 replace "Brandon" "$NAME"
+unprotect
 replace "auto-co" "$PROJ1"
 replace "margin-invest" "$PROJ2"
 

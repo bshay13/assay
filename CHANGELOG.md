@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## 0.2.0 — Discovery
 
 Assay could execute an idea well and could not find one. Every stage was
-downstream of a goal Brandon already had: `/spec` grills a goal, `/to-tickets`
+downstream of a goal the engineer already had: `/spec` grills a goal, `/to-tickets`
 cuts it, `/implement` works the board. Nothing asked what was worth doing.
 `/architecture` was the one upstream capability, and it covered a single
 dimension — module depth — behind a written "every few days" cadence that
@@ -28,7 +28,7 @@ nothing automated.
   and a `🔍 N` statusline segment. A survey you have to remember to run is a
   survey that stops running.
 - **The vet pass in `judge-panel` (stage `VET`).** Judges over-report, so the
-  lead now re-opens every cited `file:line` before a concern reaches Brandon or
+  lead now re-opens every cited `file:line` before a concern reaches the engineer or
   the revise loop: by-design concerns dropped, mis-attributed evidence
   corrected, cross-judge duplicates merged. Drops are counted per judge.
 - **The rejection ledger in `project-memory`** (`rejected.md`). What was

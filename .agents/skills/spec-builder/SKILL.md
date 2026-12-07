@@ -1,6 +1,6 @@
 ---
 name: spec-builder
-description: Transforms a fuzzy goal into a crisp, /assay-consumable spec via a relentless grilling session — one question at a time, each with a recommended answer, until Brandon's mental model and Claude's agree. Wires divergent framing, the grill loop, and operator-model (Brandon's constraint bias) into a single interview that produces a 1-page spec at $HOME/.claude/memory/projects/<ns>/specs/<spec-id>.md with status draft|approved|shipped. Use when Brandon types /spec, when a /assay task arrives without measurable success criteria, when Brandon says "I want to build X but I'm not sure what", or when an idea has been kicking around long enough to deserve a written hypothesis. Output feeds /to-tickets for vertical slicing. Coordinates with project-memory (loads relevant prior lessons), session-recall (surfaces prior similar specs), context-glossary (terms coined during the grill), and judge-panel (risk-tier classification for downstream /assay). Pinned. Never silently overwrites an existing spec — collisions get a numeric suffix.
+description: Transforms a fuzzy goal into a crisp, /assay-consumable spec via a relentless grilling session — one question at a time, each with a recommended answer, until the engineer's mental model and Claude's agree. Wires divergent framing, the grill loop, and operator-model (The engineer's constraint bias) into a single interview that produces a 1-page spec at $HOME/.claude/memory/projects/<ns>/specs/<spec-id>.md with status draft|approved|shipped. Use when the engineer types /spec, when a /assay task arrives without measurable success criteria, when the engineer says "I want to build X but I'm not sure what", or when an idea has been kicking around long enough to deserve a written hypothesis. Output feeds /to-tickets for vertical slicing. Coordinates with project-memory (loads relevant prior lessons), session-recall (surfaces prior similar specs), context-glossary (terms coined during the grill), and judge-panel (risk-tier classification for downstream /assay). Pinned. Never silently overwrites an existing spec — collisions get a numeric suffix.
 ---
 
 > **Codex notes (generated; edit the `.claude/` source, not this file).**
@@ -18,9 +18,9 @@ The missing step between fuzzy goal and `/assay`. Most bad ships come from shipp
 
 ## When to invoke
 
-- Brandon types `/spec "<fuzzy goal>"` directly.
-- Brandon types `/assay "<task>"` and the task description has no measurable success criteria (no numbers, no observable outcome, no test plan possible).
-- Brandon says variations of: "I want to build X", "I should probably tackle Y", "what should I do about Z", "I have an idea for...".
+- The engineer types `/spec "<fuzzy goal>"` directly.
+- The engineer types `/assay "<task>"` and the task description has no measurable success criteria (no numbers, no observable outcome, no test plan possible).
+- The engineer says variations of: "I want to build X", "I should probably tackle Y", "what should I do about Z", "I have an idea for...".
 - An auto-co or margin-invest task has been mentioned 3+ times across sessions without a spec being written.
 
 ## Invocation contract
@@ -64,11 +64,11 @@ If `--namespace=` flag is set, override and log.
 ### Step 3: LOAD CONTEXT
 
 In parallel:
-1. **operator-model** — load Brandon's preferences. Pull the relevant section based on the goal's category (technical / business / process). Pull all "Things Brandon Hates" entries unconditionally.
+1. **operator-model** — load the engineer's preferences. Pull the relevant section based on the goal's category (technical / business / process). Pull all "Things the engineer Hates" entries unconditionally.
 2. **project-memory** — load last 50 lessons from `$HOME/.claude/memory/projects/<ns>/lessons.md`. Surface 3-5 most relevant to the fuzzy goal.
 3. **session-recall** — search for prior specs with overlapping keywords. If a prior spec exists for a similar goal, surface its `spec-id` and status before continuing.
 
-If session-recall finds a prior spec with status `draft` or `approved` on the same topic: stop and ask Brandon "Looks like spec `<spec-id>` covers similar ground (status: `<status>`). Revise it, or write a new one?" Default action: revise existing.
+If session-recall finds a prior spec with status `draft` or `approved` on the same topic: stop and ask the engineer "Looks like spec `<spec-id>` covers similar ground (status: `<status>`). Revise it, or write a new one?" Default action: revise existing.
 
 ### Step 4: FRAME (skipped if --quick)
 
@@ -78,7 +78,7 @@ are we actually solving?"
 
 Each framing is one sentence plus the thing it would make true. Bias them with
 the operator-model constraints and the 3-5 lessons surfaced in Step 3, so no
-framing violates something Brandon already rejected.
+framing violates something the engineer already rejected.
 
 ```
 Three ways I can read this goal:
@@ -88,28 +88,28 @@ Three ways I can read this goal:
 Pick one, or describe a fourth.
 ```
 
-Brandon picks one (or types a new framing). The picked framing replaces the
+The engineer picks one (or types a new framing). The picked framing replaces the
 original fuzzy goal as the spec subject, and becomes the thing the grill
 attacks.
 
 ### Step 5: GRILL
 
-The heart of the skill. **Interview Brandon relentlessly, one question at a
+The heart of the skill. **Interview the engineer relentlessly, one question at a
 time.** Not a form. Not a batch of seven questions — a batch gets one skim and
 produces a spec that agrees with itself and nothing else.
 
 The purpose is not to fill in sections. It is to **align two mental models**
 before a line of code exists. A grilled spec exposes the edge cases neither
-Brandon nor Claude had considered — whether a feature is retroactive, what
+The engineer nor Claude had considered — whether a feature is retroactive, what
 happens to existing rows, which of two plausible readings of "done" is meant.
 Those are exactly the questions that, unasked, become a rewrite in Step 9.
 
 **Loop protocol.** Repeat until the exit condition:
 
 1. Ask exactly **one** question.
-2. Attach a **recommended answer** and the reason for it. Brandon accepts with
+2. Attach a **recommended answer** and the reason for it. The engineer accepts with
    `y`, overrides with prose, or defers with `skip`. A question with no
-   recommendation makes Brandon do the work — the recommendation is what makes
+   recommendation makes the engineer do the work — the recommendation is what makes
    a 30-question grill cost 5 minutes instead of an hour.
 3. Record the answer. If the answer contradicts an earlier one, say so
    immediately and resolve it before moving on. Silent contradictions are how a
@@ -118,17 +118,17 @@ Those are exactly the questions that, unasked, become a rewrite in Step 9.
    a fixed list. Follow the answer that surprised you.
 
 **Question budget.** Minimum 8 questions, target 12-20, `--deep` raises the
-floor to 12. Below 8, the spec is a transcription of what Brandon already said
+floor to 12. Below 8, the spec is a transcription of what the engineer already said
 and the grill did nothing.
 
 **Exit condition** — all three must hold:
 
 - Every section of the spec template can be filled without guessing.
-- Claude can state the change's edge cases back to Brandon and Brandon agrees.
+- Claude can state the change's edge cases back to the engineer and the engineer agrees.
 - The last three questions produced no new information.
 
 Then state: "I think I have it. Here's what I heard —" and summarize in 5
-bullets before writing anything. Brandon corrects the summary; that correction
+bullets before writing anything. The engineer corrects the summary; that correction
 is worth more than the previous ten answers.
 
 **Question sources.** Push hardest on the areas that are cheapest to get wrong
@@ -155,7 +155,7 @@ The last two are new outputs, not just spec inputs:
 - **Seams** — the answers become the spec's Testing Seams section, which is
   what makes the downstream `/tdd` loop able to write a failing test at all.
 
-**Do not skip the grill to be polite.** Brandon typing a long initial goal is
+**Do not skip the grill to be polite.** the engineer typing a long initial goal is
 not a substitute; a detailed wrong assumption is more expensive than a vague
 one, because it looks finished.
 
@@ -172,7 +172,7 @@ Title is generated from the picked framing in Step 4, max 8 words.
 
 ### Step 7: SHOW + APPROVE
 
-Show the full spec to Brandon. Ask:
+Show the full spec to the engineer. Ask:
 
 ```
 Spec written: <spec-id>
@@ -186,7 +186,7 @@ Options:
   abort   — discard, do not save
 ```
 
-Default response: `draft`. Brandon must explicitly type `approve` to flip status. This is the gate that protects `/assay` from running unapproved specs.
+Default response: `draft`. The engineer must explicitly type `approve` to flip status. This is the gate that protects `/assay` from running unapproved specs.
 
 ### Step 8: WRITE
 
@@ -290,7 +290,7 @@ boundary, not an intention. "Tested by unit tests" is not a seam.>
 
 ## Approval
 
-- [ ] Brandon reviewed and approved
+- [ ] the engineer reviewed and approved
 ```
 
 ## Modes
@@ -319,7 +319,7 @@ Update the `_index.md` row.
 
 ### revise <spec-id>
 
-Flip status from any to `draft`. Re-enter interrogation, focused on the sections Brandon names. Save as same spec-id (not a new one) — preserves history.
+Flip status from any to `draft`. Re-enter interrogation, focused on the sections the engineer names. Save as same spec-id (not a new one) — preserves history.
 
 If status was `shipped`: warn — "This spec already shipped. Revising creates a new draft on the same spec-id. Ship history will be preserved in the frontmatter."
 
@@ -341,24 +341,24 @@ This is what makes a spec a contract, not just a doc.
 
 | Failure | Default behavior |
 |---------|------------------|
-| Brandon answers `skip` repeatedly | After 3 consecutive skips, stop the grill and say what cannot be filled in without those answers. Do not guess. |
+| The engineer answers `skip` repeatedly | After 3 consecutive skips, stop the grill and say what cannot be filled in without those answers. Do not guess. |
 | Grill exits under 8 questions | Refuse to write. Say which sections are still guesses. |
 | Contradictory answers | Surface immediately, resolve before continuing. Never write a spec containing both. |
 | operator-model file missing | Continue without constraint bias. Log warning. |
 | Namespace directory creation fails | Surface error. Do not write spec. |
 | Spec-id collision (same slug, same day) | Append `-2`, `-3`, etc. until unique. |
-| Brandon types `abort` at Step 7 | Discard. Nothing written. |
-| Brandon revises a `shipped` spec | Preserve `shipped-at` and `shipped-commit`. New draft is on the same id. |
+| The engineer types `abort` at Step 7 | Discard. Nothing written. |
+| The engineer revises a `shipped` spec | Preserve `shipped-at` and `shipped-commit`. New draft is on the same id. |
 
 ## Hard constraints
 
-- NEVER write a spec with `status: approved` without Brandon explicitly typing `approve`.
+- NEVER write a spec with `status: approved` without the engineer explicitly typing `approve`.
 - NEVER overwrite a `shipped` spec. Revising creates a new draft on the same id; ship history is preserved.
 - NEVER skip the Risks section. Inherited from margin-invest-backtest convention — every spec must end with an adversarial section.
-- NEVER infer success criteria. If Brandon refuses to give a measurable outcome, abort the spec with "Without measurable success criteria, /assay cannot verify done. Walk away or come back with a number."
+- NEVER infer success criteria. If the engineer refuses to give a measurable outcome, abort the spec with "Without measurable success criteria, /assay cannot verify done. Walk away or come back with a number."
 - NEVER write a spec whose Testing seams section says how it will be tested rather than where. A seam names a boundary a test can drive.
 - NEVER batch grill questions. One at a time, each with a recommendation, or the alignment does not happen.
-- ALWAYS load operator-model before the grill. Brandon's constraints bias the questions.
+- ALWAYS load operator-model before the grill. The engineer's constraints bias the questions.
 - ALWAYS append to `_index.md` so `/spec list` and `/assay`'s spec-id resolution stay cheap.
 
 ## Dependencies

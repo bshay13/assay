@@ -22,7 +22,7 @@ Use this skill when the user asks to run the migrated source command `eod`.
 
 Closes the day. Captures what shipped, what slipped, what got learned, and the first action for tomorrow. Writes through the existing memory skills — never bypasses them.
 
-This is a **write** command, but every write is gated on explicit Brandon approval. /eod never silently mutates state.
+This is a **write** command, but every write is gated on explicit engineer approval. /eod never silently mutates state.
 
 ## Usage
 
@@ -38,14 +38,14 @@ This is a **write** command, but every write is gated on explicit Brandon approv
 
 ### Step 1: Day Recon
 
-Gather what happened today without asking Brandon yet:
+Gather what happened today without asking the engineer yet:
 
 - Read `$HOME/.claude/memory/sessions/` for any session dirs dated today.
 - For each, read `state.json` and any `judge-output.md` to surface successes, blocks, aborts.
 - Scan today's `/assay` runs by date prefix. Count: shipped, blocked, aborted, force-bypassed.
 - Read `$HOME/.claude/memory/global/force-bypass-log.md` — flag any entry from today.
 
-If nothing happened today (no session dirs, no commits): ask Brandon directly "What did you work on today?" Skip Step 1 outputs.
+If nothing happened today (no session dirs, no commits): ask the engineer directly "What did you work on today?" Skip Step 1 outputs.
 
 ### Step 2: Slip Detection
 
@@ -53,13 +53,13 @@ A "slip" is something planned that did not ship. Detect by:
 
 - Yesterday's `tomorrow-first-action.md` (from `memory/sessions/<yesterday>-<id>/`) — was that action completed today? Check git log + session state.
 - Any `/assay resume` state file under `memory/sessions/` from earlier this week still in non-terminal state.
-- Any TODO Brandon flagged in a prior session marked `#followup` that did not move.
+- Any TODO the engineer flagged in a prior session marked `#followup` that did not move.
 
 Surface up to 3 slips with one-line reason each.
 
 ### Step 3: Lesson Harvest
 
-Ask Brandon: "Anything to capture from today?" Then walk through prompts in this order:
+Ask the engineer: "Anything to capture from today?" Then walk through prompts in this order:
 
 1. **Bug or correction that recurred** — anything you had to fix twice or correct mid-flight.
 2. **Pattern that worked surprisingly well** — non-obvious win worth keeping.
@@ -77,25 +77,25 @@ Honor `--project=` to lock namespace. Skip entire section if `--quick`.
 
 Scan for signals that should update `operator-model.md`:
 
-- Brandon corrected Claude on a pattern today (e.g., "stop suggesting X", "always do Y").
+- The engineer corrected Claude on a pattern today (e.g., "stop suggesting X", "always do Y").
 - Same lesson appeared 3+ times across project-memory entries (cross-check via grep).
 - An explicit preference statement ("I prefer", "I hate when", "from now on").
 
 If any signal detected AND `--no-operator-update` not set:
 - Invoke `operator-model` skill.
-- Show Brandon the proposed diff (additions only — never silent overwrite).
-- Accept: `yes` (apply) | `no` (skip) | `edit` (Brandon rewrites the entry).
+- Show the engineer the proposed diff (additions only — never silent overwrite).
+- Accept: `yes` (apply) | `no` (skip) | `edit` (The engineer rewrites the entry).
 
 Never write without diff preview. Never overwrite an existing entry — append + dedupe only (per operator-model skill contract).
 
 ### Step 5: Tomorrow's First Action
 
-Ask Brandon one question: "What's the first action tomorrow?"
+Ask the engineer one question: "What's the first action tomorrow?"
 
 Constraints on the answer:
 - Single concrete action. Not a category, not a goal. ("Write the slot scoring tests" not "work on margin-invest scoring".)
-- Estimable in under 90 minutes. If bigger, ask Brandon to break off the first step.
-- If Brandon says "nothing" or "not sure" — write "clean slate" verbatim. /morning handles that case.
+- Estimable in under 90 minutes. If bigger, ask the engineer to break off the first step.
+- If the engineer says "nothing" or "not sure" — write "clean slate" verbatim. /morning handles that case.
 
 Write the action to:
 ```
@@ -138,7 +138,7 @@ If the file already exists (multiple /eod runs same day): append a `## Wrap N` s
 
 ### Step 7: Confirm
 
-Show Brandon the summary file path and a one-line preview:
+Show the engineer the summary file path and a one-line preview:
 ```
 ✓ EOD wrapped — <date>
   Lessons: <N> captured · Slips: <N> · Tomorrow: <first 60 chars>
@@ -151,19 +151,19 @@ Done. /eod never auto-pushes to Notion. /weekly handles team-relevant retros.
 
 | Step | Failure | Behavior |
 |------|---------|----------|
-| 1 | No session dir today | Ask Brandon directly. |
+| 1 | No session dir today | Ask the engineer directly. |
 | 2 | No yesterday session | Skip slip detection. |
 | 3 | project-memory skill missing | Write directly to lessons.md with same format. Log degradation. |
 | 4 | operator-model skill missing | Skip Step 4 entirely. Note in summary. |
-| 5 | Brandon says "stop" mid-flow | Save partial summary as `<dated>/summary-partial.md`. Exit clean. |
+| 5 | The engineer says "stop" mid-flow | Save partial summary as `<dated>/summary-partial.md`. Exit clean. |
 | 6 | sessions dir missing | Create it. Write summary. |
 
 ## Hard Constraints
 
-- NEVER write a lesson without showing it to Brandon first (project-memory skill enforces).
-- NEVER update operator-model without diff preview AND Brandon approval.
+- NEVER write a lesson without showing it to the engineer first (project-memory skill enforces).
+- NEVER update operator-model without diff preview AND Engineer approval.
 - NEVER push to Notion from /eod. Local-only writes.
-- NEVER block on missing data. Always produce at least a `tomorrow-first-action.md` if Brandon answered Step 5.
+- NEVER block on missing data. Always produce at least a `tomorrow-first-action.md` if the engineer answered Step 5.
 - ALWAYS append, never overwrite. Multiple /eod runs in one day stack as `Wrap 1`, `Wrap 2`, etc.
 
 ## Coordination

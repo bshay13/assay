@@ -45,7 +45,8 @@ def repo_copy(tmp_path):
     for d in (".claude", ".agents"):
         (dst / d / "skills" / "x").mkdir(parents=True)
         (dst / d / "skills" / "x" / "SKILL.md").write_text(
-            "Brandon runs auto-co and margin-invest.\n"
+            "The engineer runs auto-co and margin-invest; Brandon too.\n"
+            "Surface to the engineer: the engineer's call. Engineer-in-the-loop stays.\n"
         )
     return dst
 
@@ -62,9 +63,22 @@ def test_personalize_handles_special_chars_in_both_surfaces(repo_copy, tmp_path)
     assert r.returncode == 0, r.stderr + r.stdout
     for d in (".claude", ".agents"):
         text = (repo_copy / d / "skills" / "x" / "SKILL.md").read_text()
-        assert text == "R&D/Dana runs Acme/Co and a.b.\n", (d, text)
+        assert text == (
+            "R&D/Dana runs Acme/Co and a.b; R&D/Dana too.\n"
+            "Surface to R&D/Dana: R&D/Dana's call. Engineer-in-the-loop stays.\n"
+        ), (d, text)
 
 
 def test_personalize_does_not_use_mapfile():
     """mapfile needs bash 4; stock macOS ships 3.2."""
     assert "mapfile" not in (ROOT / "scripts" / "personalize.sh").read_text()
+
+
+def test_skills_do_not_name_the_original_author():
+    """The skills address the human by role. A name here reads wrong to every other user."""
+    hits = []
+    for base in (".claude", ".agents"):
+        for f in (ROOT / base).rglob("*.md"):
+            if "Brandon" in f.read_text(encoding="utf-8", errors="replace"):
+                hits.append(str(f.relative_to(ROOT)))
+    assert not hits, hits

@@ -1,6 +1,6 @@
 ---
 name: tdd-loop
-description: Enforces a strict red-green-refactor cycle during /assay execution so the agent cannot implement first and then write loose tests that agree with whatever it built. Requires a captured failing-test run (the red proof) before any implementation edit, then a passing run plus lint and types (the green proof), recorded to the session state for done-gate Check 9. Use whenever /assay executes a code change at or above the configured tdd.min_tier, when Brandon asks for TDD explicitly, or when a ticket names a testing seam. Reads tdd.min_tier from ~/.claude/assay.config.json. Does not apply to docs, config, or comment-only diffs.
+description: Enforces a strict red-green-refactor cycle during /assay execution so the agent cannot implement first and then write loose tests that agree with whatever it built. Requires a captured failing-test run (the red proof) before any implementation edit, then a passing run plus lint and types (the green proof), recorded to the session state for done-gate Check 9. Use whenever /assay executes a code change at or above the configured tdd.min_tier, when the engineer asks for TDD explicitly, or when a ticket names a testing seam. Reads tdd.min_tier from ~/.claude/assay.config.json. Does not apply to docs, config, or comment-only diffs.
 ---
 
 > **Codex notes (generated; edit the `.claude/` source, not this file).**
