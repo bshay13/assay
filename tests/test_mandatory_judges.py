@@ -616,3 +616,92 @@ def test_separated_plural_bigrams_are_detected(line):
     """
     diff = f"diff --git a/c.py b/c.py\n--- a/c.py\n+++ b/c.py\n@@ -1 +1,2 @@\n x\n+{line}\n"
     assert detect_security_relevance(diff), f"missed separated plural bigram: {line}"
+
+
+# --- renames, subdirectory receipts, pinned diff flags -----------------------
+
+
+def test_pure_rename_of_innocent_file_is_not_flagged():
+    diff = (
+        "diff --git a/docs/old.md b/docs/new.md\n"
+        "similarity index 100%\n"
+        "rename from docs/old.md\n"
+        "rename to docs/new.md\n"
+    )
+    assert check_commit(diff, None, "docs: rename").ok
+
+
+def test_rename_out_of_a_security_path_is_flagged():
+    diff = (
+        "diff --git a/app/auth/session.py b/app/helpers/session.py\n"
+        "similarity index 100%\n"
+        "rename from app/auth/session.py\n"
+        "rename to app/helpers/session.py\n"
+    )
+    assert not check_commit(diff, None, "refactor: move").ok
+
+
+def test_quoted_rename_path_fails_closed():
+    diff = (
+        'diff --git "a/d\\303\\251.md" "b/e.md"\n'
+        "similarity index 100%\n"
+        'rename from "d\\303\\251.md"\n'
+        "rename to e.md\n"
+    )
+    assert not check_commit(diff, None, "docs: rename").ok
+
+
+def _git(cwd, *args):
+    import subprocess
+
+    return subprocess.run(
+        ["git", "-c", "user.email=t@t", "-c", "user.name=t", *args],
+        cwd=cwd,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+
+
+def test_real_git_mv_is_not_blocked_and_receipt_lands_at_root(tmp_path):
+    import json
+    import os
+    import subprocess
+    import sys
+
+    from conftest import ROOT
+
+    repo = tmp_path / "r"
+    (repo / "sub").mkdir(parents=True)
+    _git(repo, "init", "-q")
+    (repo / "sub" / "a.md").write_text("hello\n" * 20)
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "init")
+    _git(repo, "mv", "sub/a.md", "sub/b.md")
+
+    # user config that would change diff text must not matter
+    _git(repo, "config", "color.ui", "always")
+    _git(repo, "config", "diff.external", "false")
+
+    msg = repo / "msg"
+    msg.write_text("docs: rename\n")
+    gate = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "check_mandatory_judges.py"), str(msg)],
+        cwd=repo,
+        capture_output=True,
+        text=True,
+    )
+    assert gate.returncode == 0, gate.stderr
+
+    state = tmp_path / "state.json"
+    state.write_text(json.dumps({"judges": [{"judge": "Security", "verdict": "ship"}]}))
+    mint = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "write_judge_receipt.py"), str(state)],
+        cwd=repo / "sub",
+        capture_output=True,
+        text=True,
+        env={**os.environ},
+    )
+    assert mint.returncode == 0, mint.stderr
+    assert (repo / ".assay" / "judge-receipt.json").exists()
+    assert not (repo / "sub" / ".assay").exists()
