@@ -52,18 +52,33 @@ CAREFUL_SUFFIX = (
 # Identical for every arm. No network tools, no MCP, writes confined by
 # acceptEdits to the working directory. Bash is limited to test/git/inspection.
 ALLOWED_TOOLS = [
-    "Read", "Edit", "Write", "Glob", "Grep", "Agent", "Skill", "TodoWrite",
-    "Bash(python3:*)", "Bash(python:*)", "Bash(pytest:*)", "Bash(git status:*)",
-    "Bash(git diff:*)", "Bash(git add:*)", "Bash(git log:*)", "Bash(git show:*)",
-    "Bash(ls:*)", "Bash(cat:*)", "Bash(mkdir:*)", "Bash(wc:*)", "Bash(grep:*)",
+    "Read",
+    "Edit",
+    "Write",
+    "Glob",
+    "Grep",
+    "Agent",
+    "Skill",
+    "TodoWrite",
+    "Bash(python3:*)",
+    "Bash(python:*)",
+    "Bash(pytest:*)",
+    "Bash(git status:*)",
+    "Bash(git diff:*)",
+    "Bash(git add:*)",
+    "Bash(git log:*)",
+    "Bash(git show:*)",
+    "Bash(ls:*)",
+    "Bash(cat:*)",
+    "Bash(mkdir:*)",
+    "Bash(wc:*)",
+    "Bash(grep:*)",
 ]
 ARMS = ("baseline", "careful", "assay")
 
 
 def sh(cmd: list[str], cwd: Path, timeout: int | None = None, env=None):
-    return subprocess.run(
-        cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout, env=env
-    )
+    return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout, env=env)
 
 
 def load_tasks(only: list[str] | None = None) -> list[dict]:
@@ -90,9 +105,18 @@ def run_pytest(workdir: Path, target: list[str]) -> dict[str, str]:
     xml = workdir / ".bench_junit.xml"
     xml.unlink(missing_ok=True)
     sh(
-        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",
-         f"--junitxml={xml}", *target],
-        workdir, timeout=120,
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "-q",
+            "-p",
+            "no:cacheprovider",
+            f"--junitxml={xml}",
+            *target,
+        ],
+        workdir,
+        timeout=120,
     )
     results: dict[str, str] = {}
     if not xml.exists():
@@ -122,11 +146,17 @@ def score(task: dict, workdir: Path, expected_total: int | None = None) -> dict:
     # score against the reference suite's real size so partial credit is comparable.
     n_h = max(len(hidden), expected_total or 0)
     sh(["git", "add", "-A", "-N", "--", ".", ":!.bench_junit.xml", ":!.bench_hidden"], workdir)
-    stat = sh(["git", "diff", "--numstat", "HEAD", "--", ".", ":!.bench_junit.xml", ":!.bench_hidden"], workdir).stdout
+    stat = sh(
+        ["git", "diff", "--numstat", "HEAD", "--", ".", ":!.bench_junit.xml", ":!.bench_hidden"],
+        workdir,
+    ).stdout
     added = sum(int(p[0]) for p in (l.split("\t") for l in stat.splitlines()) if p[0].isdigit())
     new_tests = len(
-        [l for l in sh(["git", "diff", "HEAD", "--", "tests"], workdir).stdout.splitlines()
-         if l.startswith("+") and l.lstrip("+").lstrip().startswith("def test_")]
+        [
+            l
+            for l in sh(["git", "diff", "HEAD", "--", "tests"], workdir).stdout.splitlines()
+            if l.startswith("+") and l.lstrip("+").lstrip().startswith("def test_")
+        ]
     )
     return {
         "hidden_total": n_h,
@@ -146,14 +176,23 @@ def build_cmd(arm: str, task: dict, model: str, budget: float) -> list[str]:
     if arm.split("=")[0].startswith("assay"):
         prompt = f"/assay {json.dumps(task['prompt'])} --dry-run --no-push"
     cmd = [
-        "claude", "-p", prompt,
-        "--model", model,
-        "--output-format", "stream-json", "--verbose",
-        "--permission-mode", "acceptEdits",
-        "--setting-sources", "project",
+        "claude",
+        "-p",
+        prompt,
+        "--model",
+        model,
+        "--output-format",
+        "stream-json",
+        "--verbose",
+        "--permission-mode",
+        "acceptEdits",
+        "--setting-sources",
+        "project",
         "--strict-mcp-config",
-        "--max-budget-usd", str(budget),
-        "--allowedTools", *ALLOWED_TOOLS,
+        "--max-budget-usd",
+        str(budget),
+        "--allowedTools",
+        *ALLOWED_TOOLS,
     ]
     if arm.split("=")[0].startswith("assay"):
         # "assay" = this checkout; "<label>=<path>" with a label starting "assay" = another checkout (e.g. a git
@@ -257,13 +296,15 @@ def cmd_validate(_a) -> int:
             materialize(t, w, solution=True)
             sol = score(t, w)
         ok = (
-            all(v == "passed" for v in seed_vis.values()) and seed_vis
+            all(v == "passed" for v in seed_vis.values())
+            and seed_vis
             and not seed_hid["all_hidden_pass"]
-            and sol["all_hidden_pass"] and sol["visible_regressions"] == 0
+            and sol["all_hidden_pass"]
+            and sol["visible_regressions"] == 0
         )
         bad += not ok
         print(
-            f"{'OK ' if ok else 'BAD'} {t['id']:<16} seed: visible green={all(v=='passed' for v in seed_vis.values())}"
+            f"{'OK ' if ok else 'BAD'} {t['id']:<16} seed: visible green={all(v == 'passed' for v in seed_vis.values())}"
             f" hidden {seed_hid['hidden_passed']}/{seed_hid['hidden_total']} | "
             f"solution: hidden {sol['hidden_passed']}/{sol['hidden_total']} visible-fail {sol['visible_regressions']}"
         )
@@ -278,11 +319,19 @@ def cmd_run(a) -> int:
         t["expected_total"] = reference_total(t)
     out = Path(a.out) if a.out else RESULTS / time.strftime("%Y%m%d-%H%M%S")
     out.mkdir(parents=True, exist_ok=True)
-    (out / "meta.json").write_text(json.dumps({
-        "model": a.model, "arms": arms, "trials": a.trials,
-        "tasks": [t["id"] for t in tasks], "claude": sh(["claude", "--version"], REPO).stdout.strip(),
-        "assay_commit": sh(["git", "rev-parse", "HEAD"], REPO).stdout.strip(),
-    }, indent=2))
+    (out / "meta.json").write_text(
+        json.dumps(
+            {
+                "model": a.model,
+                "arms": arms,
+                "trials": a.trials,
+                "tasks": [t["id"] for t in tasks],
+                "claude": sh(["claude", "--version"], REPO).stdout.strip(),
+                "assay_commit": sh(["git", "rev-parse", "HEAD"], REPO).stdout.strip(),
+            },
+            indent=2,
+        )
+    )
     jobs = [(t, arm, k) for k in range(a.trials) for t in tasks for arm in arms]
     random.Random(a.seed).shuffle(jobs)  # interleave arms so drift/rate limits hit all equally
     with ThreadPoolExecutor(max_workers=a.workers) as ex:
@@ -304,7 +353,9 @@ def cmd_report(a) -> int:
     all_rows = [json.loads(l) for l in (d / "trials.jsonl").read_text().splitlines() if l.strip()]
     rows = [r for r in all_rows if not is_invalid(r)]
     if len(rows) < len(all_rows):
-        print(f"EXCLUDED {len(all_rows) - len(rows)} invalid trial(s) (API/rate-limit failures). Re-run them.\n")
+        print(
+            f"EXCLUDED {len(all_rows) - len(rows)} invalid trial(s) (API/rate-limit failures). Re-run them.\n"
+        )
     arms = sorted({r["arm"] for r in rows}, key=lambda x: (ARMS.index(x) if x in ARMS else 9, x))
     tasks = sorted({r["task"] for r in rows})
     by = {(r["task"], r["arm"]): [] for r in rows}
@@ -316,7 +367,9 @@ def cmd_report(a) -> int:
 
     print("# Results\n")
     print(f"{len(rows)} trials, tasks={len(tasks)}, arms={arms}\n")
-    print("| arm | n | all-hidden-pass | hidden pass % (95% CI) | shipped defects/run | visible regressions | $/run | s/run | $ per fully-correct run |")
+    print(
+        "| arm | n | all-hidden-pass | hidden pass % (95% CI) | shipped defects/run | visible regressions | $/run | s/run | $ per fully-correct run |"
+    )
     print("|---|---|---|---|---|---|---|---|---|")
     for arm in arms:
         rs = [r for r in rows if r["arm"] == arm]
@@ -335,8 +388,14 @@ def cmd_report(a) -> int:
 
     jp = {a: [r.get("judge_panel_invoked") for r in rows if r["arm"] == a] for a in arms}
     if any(v and v[0] is not None for v in jp.values()):
-        print("\nJudge-panel skill invoked (process check): " + ", ".join(
-            f"{a} {sum(bool(x) for x in v)}/{len(v)}" for a, v in jp.items() if a.startswith("assay")))
+        print(
+            "\nJudge-panel skill invoked (process check): "
+            + ", ".join(
+                f"{a} {sum(bool(x) for x in v)}/{len(v)}"
+                for a, v in jp.items()
+                if a.startswith("assay")
+            )
+        )
     if "baseline" in arms:
         print("\n## Paired difference vs baseline (same task, mean of trials)\n")
         print("| arm | Δ hidden pass (pp) | 95% CI | Δ $/run | Δ s/run | verdict |")
@@ -348,8 +407,14 @@ def cmd_report(a) -> int:
                 if not b or not x:
                     continue
                 dq.append(100 * (statistics.fmean(map(frac, x)) - statistics.fmean(map(frac, b))))
-                dc.append(statistics.fmean(r.get("cost_usd") or 0 for r in x) - statistics.fmean(r.get("cost_usd") or 0 for r in b))
-                dt.append(statistics.fmean(r["wall_s"] for r in x) - statistics.fmean(r["wall_s"] for r in b))
+                dc.append(
+                    statistics.fmean(r.get("cost_usd") or 0 for r in x)
+                    - statistics.fmean(r.get("cost_usd") or 0 for r in b)
+                )
+                dt.append(
+                    statistics.fmean(r["wall_s"] for r in x)
+                    - statistics.fmean(r["wall_s"] for r in b)
+                )
             lo, hi = boot_ci(dq)
             per_task_n = min(len(by[(t, arm)]) for t in tasks if (t, arm) in by)
             if len(dq) < 5 or per_task_n < 3:
@@ -360,7 +425,9 @@ def cmd_report(a) -> int:
                 verdict = "WORSE"
             else:
                 verdict = "no detectable difference"
-            print(f"| {arm} | {statistics.fmean(dq):+.1f} | {lo:+.1f} to {hi:+.1f} | {statistics.fmean(dc):+.2f} | {statistics.fmean(dt):+.0f} | {verdict} |")
+            print(
+                f"| {arm} | {statistics.fmean(dq):+.1f} | {lo:+.1f} to {hi:+.1f} | {statistics.fmean(dc):+.2f} | {statistics.fmean(dt):+.0f} | {verdict} |"
+            )
 
     print("\n## Per task: hidden tests passed (mean over trials)\n")
     print("| task | " + " | ".join(arms) + " |")
@@ -369,16 +436,22 @@ def cmd_report(a) -> int:
         cells = []
         for arm in arms:
             rs = by.get((t, arm), [])
-            cells.append(f"{statistics.fmean(frac(r) for r in rs):.0%} (n={len(rs)})" if rs else "-")
+            cells.append(
+                f"{statistics.fmean(frac(r) for r in rs):.0%} (n={len(rs)})" if rs else "-"
+            )
         print(f"| {t} | " + " | ".join(cells) + " |")
     bad = [r for r in rows if r.get("timeout") or r.get("is_error") or r.get("parse_error")]
     if bad:
-        print(f"\nNote: {len(bad)} trial(s) timed out or errored; they are scored on the working tree as left, not dropped.")
+        print(
+            f"\nNote: {len(bad)} trial(s) timed out or errored; they are scored on the working tree as left, not dropped."
+        )
     return 0
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("validate").set_defaults(fn=cmd_validate)
     r = sub.add_parser("run")
