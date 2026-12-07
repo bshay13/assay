@@ -3,6 +3,15 @@ name: done-gate
 description: Enforces the completion contract from AGENTS.md before any commit can proceed. Checks success criteria, tests, lint, type check, no TODO/debug leftovers, a captured red-before-green TDD proof, judge-panel verdict, and Brandon's commit approval. If any check fails, blocks the commit with the specific failure and the minimum fix. Use at the end of every /assay before invoking commit-protocol, when Brandon asks "is this ready to commit", or when any agent attempts to commit code. Nine checks total, all must pass.
 ---
 
+> **Codex notes (generated; edit the `.claude/` source, not this file).**
+> - Where this document says to dispatch a subagent or use the Agent tool, Codex
+>   has no equivalent: run that step yourself, sequentially, in a clean pass, and
+>   keep its output separate from your working notes.
+> - Model aliases `opus` / `sonnet` / `haiku` mean "the most capable / the default /
+>   the fastest model available to you". Use the closest you have.
+> - Runtime state lives under `~/.claude/` on every surface; do not create a
+>   second state directory.
+
 # Done Gate Skill
 
 Enforces the completion contract from AGENTS.md. This is the last line of defense before any commit. If a check fails, the gate blocks and explains exactly what failed and the minimum fix.
@@ -18,7 +27,7 @@ The completion contract from AGENTS.md, enforced as 9 sequential checks. ALL mus
 
 This check operationalizes "end-state evaluation" — the appendix recommendation from Anthropic's multi-agent research post: judge whether the final state is correct rather than whether intermediate steps matched a prescribed path. /assay runs are allowed many valid execution paths; Check 1 is the contract that the outcome lands.
 
-**Spec-driven path.** If the /assay run was invoked with a spec-id (state.json has a `spec-snapshot` reference), Check 1 reads the Success criteria section from the snapshot at `$HOME/.Codex/memory/sessions/<YYYY-MM-DD>-<session-id>/spec-snapshot.md`:
+**Spec-driven path.** If the /assay run was invoked with a spec-id (state.json has a `spec-snapshot` reference), Check 1 reads the Success criteria section from the snapshot at `$HOME/.claude/memory/sessions/<YYYY-MM-DD>-<session-id>/spec-snapshot.md`:
 
 1. Parse each bullet under the `## Success criteria` heading.
 2. For each bullet, show Brandon the criterion and ask: "Met? (yes/no/partial/skip-with-reason)".
@@ -103,7 +112,7 @@ Address before commit, or override with `/assay --no-judges` (requires Brandon e
 ### Check 9: Red Before Green
 
 Applies when the run's risk tier is at or above `tdd.min_tier` in
-`~/.Codex/assay.config.json` (default `MEDIUM`), and the diff is not
+`~/.claude/assay.config.json` (default `MEDIUM`), and the diff is not
 docs-only, config-only, comment-only, a pure rename, or a deletion.
 
 Read `state.json.tdd`. For every behavior in the diff:
@@ -183,7 +192,7 @@ When `hookify` plugin is installed, done-gate registers hooks for deterministic 
 
 These hooks fire even when /assay is not in use. Brandon cannot bypass with raw bash unless he explicitly disables hookify rules.
 
-Hook configuration lives at `$HOME/.Codex/hooks/done-gate-rules.md` (managed by hookify plugin).
+Hook configuration lives at `$HOME/.claude/hooks/done-gate-rules.md` (managed by hookify plugin).
 
 ## Override Flags
 
@@ -196,7 +205,7 @@ For when Brandon needs to bypass specific checks (rare, high-trust situations):
 - `/assay --no-tdd "<task>"` — bypasses Check 9. Logged to the run record alongside the tier, so the bypass rate is measurable.
 - `/assay --force "<task>"` — bypasses ALL checks except 8 (Brandon approval). Logged loudly. Used for emergency hotfixes only.
 
-`--force` bypass is logged to `$HOME/.Codex/memory/global/force-bypass-log.md` with timestamp, project, task, and reason. Reviewed by skill-curator weekly.
+`--force` bypass is logged to `$HOME/.claude/memory/global/force-bypass-log.md` with timestamp, project, task, and reason. Reviewed by skill-curator weekly.
 
 ## Risk-Tier Adjustments
 

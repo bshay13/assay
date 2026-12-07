@@ -1,7 +1,16 @@
 ---
 name: tdd-loop
-description: Enforces a strict red-green-refactor cycle during /assay execution so the agent cannot implement first and then write loose tests that agree with whatever it built. Requires a captured failing-test run (the red proof) before any implementation edit, then a passing run plus lint and types (the green proof), recorded to the session state for done-gate Check 9. Use whenever /assay executes a code change at or above the configured tdd.min_tier, when Brandon asks for TDD explicitly, or when a ticket names a testing seam. Reads tdd.min_tier from ~/.Codex/assay.config.json. Does not apply to docs, config, or comment-only diffs.
+description: Enforces a strict red-green-refactor cycle during /assay execution so the agent cannot implement first and then write loose tests that agree with whatever it built. Requires a captured failing-test run (the red proof) before any implementation edit, then a passing run plus lint and types (the green proof), recorded to the session state for done-gate Check 9. Use whenever /assay executes a code change at or above the configured tdd.min_tier, when Brandon asks for TDD explicitly, or when a ticket names a testing seam. Reads tdd.min_tier from ~/.claude/assay.config.json. Does not apply to docs, config, or comment-only diffs.
 ---
+
+> **Codex notes (generated; edit the `.claude/` source, not this file).**
+> - Where this document says to dispatch a subagent or use the Agent tool, Codex
+>   has no equivalent: run that step yourself, sequentially, in a clean pass, and
+>   keep its output separate from your working notes.
+> - Model aliases `opus` / `sonnet` / `haiku` mean "the most capable / the default /
+>   the fastest model available to you". Use the closest you have.
+> - Runtime state lives under `~/.claude/` on every surface; do not create a
+>   second state directory.
 
 # tdd-loop
 
@@ -16,7 +25,7 @@ has never been proven to test anything.
 
 ## Applicability
 
-Read `tdd.min_tier` from `~/.Codex/assay.config.json` (default `MEDIUM`).
+Read `tdd.min_tier` from `~/.claude/assay.config.json` (default `MEDIUM`).
 Mandatory when the run's risk tier is at or above that floor. `NEVER` disables
 enforcement entirely.
 

@@ -3,9 +3,18 @@ name: notion-bridge
 description: Routes human-facing artifacts to Notion via the Notion MCP and notion plugin. Determines what gets pushed to Notion (architecture decisions, ADRs, project status, retrospectives, board materials, weekly summaries, customer-facing docs) and what stays local (lessons, session transcripts, operator-model, curator reports, ephemeral plans, code review notes, skill files). Use when a task produces a human-facing artifact, when Brandon says "push this to Notion" or "save this for the team", or at the end of a /assay run that generated documentation worth sharing. Always asks Brandon to confirm target page or database with one-line preview before pushing. Never pushes secrets, API keys, internal financial numbers, or PII without explicit per-push approval. Coordinates with notion plugin for slash commands and Notion MCP for raw operations.
 ---
 
+> **Codex notes (generated; edit the `.claude/` source, not this file).**
+> - Where this document says to dispatch a subagent or use the Agent tool, Codex
+>   has no equivalent: run that step yourself, sequentially, in a clean pass, and
+>   keep its output separate from your working notes.
+> - Model aliases `opus` / `sonnet` / `haiku` mean "the most capable / the default /
+>   the fastest model available to you". Use the closest you have.
+> - Runtime state lives under `~/.claude/` on every surface; do not create a
+>   second state directory.
+
 # Notion Bridge Skill
 
-Routes human-facing artifacts to Notion. The policy layer over the Notion MCP and `notion` plugin. Decides what gets shared with humans vs what stays in Codex's local memory.
+Routes human-facing artifacts to Notion. The policy layer over the Notion MCP and `notion` plugin. Decides what gets shared with humans vs what stays in Claude Code's local memory.
 
 ## Push vs Stay Local: The Routing Rules
 
@@ -24,13 +33,13 @@ These artifacts go to Notion because humans other than Brandon (advisors, partne
 
 ### Stay Local (Brandon-only)
 
-These artifacts stay in $HOME/.Codex/ because they are Brandon's working memory:
+These artifacts stay in $HOME/.claude/ because they are Brandon's working memory:
 
 - Lessons (`memory/projects/*/lessons.md`) — internal learning.
-- Session transcripts (`memory/sessions/`) — Codex working memory.
+- Session transcripts (`memory/sessions/`) — Claude Code working memory.
 - Operator model (`memory/global/operator-model.md`) — model of Brandon.
 - Curator reports (`memory/global/curator-report-*.md`) — internal system audits.
-- Skill files (`skills/*/SKILL.md`) — Codex configuration.
+- Skill files (`skills/*/SKILL.md`) — Claude Code configuration.
 - Ephemeral plans — drafts and scratch work.
 - Code review notes — judge-panel output unless explicitly requested.
 - Private journal entries (via private-journal-mcp) — Brandon's reflections.
@@ -108,7 +117,7 @@ Pull via Notion MCP. Return the content. Do not write to local memory unless Bra
 ## Plugin Compatibility
 
 Enhanced by:
-- `notion@Codex-plugins-official` plugin — provides slash commands, structured Notion operations.
+- `notion@claude-plugins-official` plugin — provides slash commands, structured Notion operations.
 - Notion MCP — raw create/update/search operations.
 
 If `notion` plugin is missing, fall back to direct Notion MCP calls. If Notion MCP is missing, refuse to push and explain. Never silently fail.

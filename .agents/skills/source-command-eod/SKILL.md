@@ -1,11 +1,20 @@
 ---
 name: "source-command-eod"
-description: "End-of-day wrap. Captures what shipped, what slipped, what was learned, and tomorrow's first action. Writes through the memory skills (project-memory, operator-model, session-recall) and gates every write on explicit Brandon approval — never silently mutates state. Use at the end of a work day, when Brandon says \"wrap up the day\" or \"/eod\", or to close out a /assay-heavy session with captured lessons."
+description: "Migrated source command `eod`"
 ---
 
 # source-command-eod
 
 Use this skill when the user asks to run the migrated source command `eod`.
+
+> **Codex notes (generated; edit the `.claude/` source, not this file).**
+> - Where this document says to dispatch a subagent or use the Agent tool, Codex
+>   has no equivalent: run that step yourself, sequentially, in a clean pass, and
+>   keep its output separate from your working notes.
+> - Model aliases `opus` / `sonnet` / `haiku` mean "the most capable / the default /
+>   the fastest model available to you". Use the closest you have.
+> - Runtime state lives under `~/.claude/` on every surface; do not create a
+>   second state directory.
 
 ## Command Template
 
@@ -31,10 +40,10 @@ This is a **write** command, but every write is gated on explicit Brandon approv
 
 Gather what happened today without asking Brandon yet:
 
-- Read `$HOME/.Codex/memory/sessions/` for any session dirs dated today.
+- Read `$HOME/.claude/memory/sessions/` for any session dirs dated today.
 - For each, read `state.json` and any `judge-output.md` to surface successes, blocks, aborts.
 - Scan today's `/assay` runs by date prefix. Count: shipped, blocked, aborted, force-bypassed.
-- Read `$HOME/.Codex/memory/global/force-bypass-log.md` — flag any entry from today.
+- Read `$HOME/.claude/memory/global/force-bypass-log.md` — flag any entry from today.
 
 If nothing happened today (no session dirs, no commits): ask Brandon directly "What did you work on today?" Skip Step 1 outputs.
 
@@ -68,7 +77,7 @@ Honor `--project=` to lock namespace. Skip entire section if `--quick`.
 
 Scan for signals that should update `operator-model.md`:
 
-- Brandon corrected Codex on a pattern today (e.g., "stop suggesting X", "always do Y").
+- Brandon corrected Claude on a pattern today (e.g., "stop suggesting X", "always do Y").
 - Same lesson appeared 3+ times across project-memory entries (cross-check via grep).
 - An explicit preference statement ("I prefer", "I hate when", "from now on").
 
@@ -90,7 +99,7 @@ Constraints on the answer:
 
 Write the action to:
 ```
-$HOME/.Codex/memory/sessions/<YYYY-MM-DD>-<session-id>/tomorrow-first-action.md
+$HOME/.claude/memory/sessions/<YYYY-MM-DD>-<session-id>/tomorrow-first-action.md
 ```
 
 One line, no prose. /morning reads this verbatim.
@@ -99,7 +108,7 @@ One line, no prose. /morning reads this verbatim.
 
 Write a session summary to:
 ```
-$HOME/.Codex/memory/sessions/<YYYY-MM-DD>-<session-id>/summary.md
+$HOME/.claude/memory/sessions/<YYYY-MM-DD>-<session-id>/summary.md
 ```
 
 Format:
@@ -133,7 +142,7 @@ Show Brandon the summary file path and a one-line preview:
 ```
 ✓ EOD wrapped — <date>
   Lessons: <N> captured · Slips: <N> · Tomorrow: <first 60 chars>
-  → $HOME/.Codex/memory/sessions/<dated>/summary.md
+  → $HOME/.claude/memory/sessions/<dated>/summary.md
 ```
 
 Done. /eod never auto-pushes to Notion. /weekly handles team-relevant retros.

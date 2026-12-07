@@ -3,6 +3,15 @@ name: commit-protocol
 description: Engineer-in-the-loop commit flow. Generates conventional commit messages, shows Brandon a brief overview (file count, additions, deletions, changed files, message), waits for explicit ship or y approval, then commits. After commit, asks if Brandon wants to push. Never commits with --no-verify, never force pushes, never auto-pushes — all require explicit Brandon override. Builds on commit-commands plugin's primitives. Use at the end of every /assay after done-gate Check 7 passes, when Brandon asks "commit this" or "ready to commit", or after a long-running task produces stage-able changes. Coordinates with done-gate for Check 8 (Brandon approval).
 ---
 
+> **Codex notes (generated; edit the `.claude/` source, not this file).**
+> - Where this document says to dispatch a subagent or use the Agent tool, Codex
+>   has no equivalent: run that step yourself, sequentially, in a clean pass, and
+>   keep its output separate from your working notes.
+> - Model aliases `opus` / `sonnet` / `haiku` mean "the most capable / the default /
+>   the fastest model available to you". Use the closest you have.
+> - Runtime state lives under `~/.claude/` on every surface; do not create a
+>   second state directory.
+
 # Commit Protocol Skill
 
 Engineer-in-the-loop commit flow. The handoff from done-gate (after Checks 1-7) through to git commit and optional push. Brandon stays in control at every irreversible step.
@@ -167,8 +176,8 @@ If any rule is violated by the generated message, regenerate before showing Bran
 ## Plugin Compatibility
 
 Enhanced by:
-- `commit-commands@Codex-plugins-official` — provides the underlying commit/push/PR primitives.
-- `github@Codex-plugins-official` — used for PR creation.
+- `commit-commands@claude-plugins-official` — provides the underlying commit/push/PR primitives.
+- `github@claude-plugins-official` — used for PR creation.
 
 Required: git (always available in any code repo).
 
