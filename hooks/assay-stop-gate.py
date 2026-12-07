@@ -96,16 +96,20 @@ def main():
     except OSError:
         return 0
     if assay and not no_judges and not judged:
-        print(json.dumps({
-            "decision": "block",
-            "reason": (
-                "/assay Step 8 has not run: judge-panel was never invoked. "
-                "Invoke the judge-panel skill now with the changeset and risk tier, "
-                "even for LOW or TRIVIAL (the skill decides which judges fire, "
-                "possibly none), apply any revise findings, then finish. "
-                "If a judge cannot run, say so explicitly in the final report."
-            ),
-        }))
+        print(
+            json.dumps(
+                {
+                    "decision": "block",
+                    "reason": (
+                        "/assay Step 8 has not run: judge-panel was never invoked. "
+                        "Invoke the judge-panel skill now with the changeset and risk tier, "
+                        "even for LOW or TRIVIAL (the skill decides which judges fire, "
+                        "possibly none), apply any revise findings, then finish. "
+                        "If a judge cannot run, say so explicitly in the final report."
+                    ),
+                }
+            )
+        )
     return 0
 
 

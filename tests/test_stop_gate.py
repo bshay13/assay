@@ -16,8 +16,15 @@ def user(text):
 
 
 def tool(name, **inp):
-    return json.dumps({"type": "assistant", "message": {"role": "assistant", "content": [
-        {"type": "tool_use", "name": name, "input": inp}]}})
+    return json.dumps(
+        {
+            "type": "assistant",
+            "message": {
+                "role": "assistant",
+                "content": [{"type": "tool_use", "name": name, "input": inp}],
+            },
+        }
+    )
 
 
 def run(tmp_path, lines, **extra):
@@ -73,12 +80,21 @@ def test_hooks_json_wires_the_stop_hook():
 
 def expanded(args):
     """The two user entries Claude Code writes for a plugin slash command."""
-    head = ("<command-message>assay:assay</command-message>\n"
-            "<command-name>/assay:assay</command-name>\n"
-            f"<command-args>{args}</command-args>")
+    head = (
+        "<command-message>assay:assay</command-message>\n"
+        "<command-name>/assay:assay</command-name>\n"
+        f"<command-args>{args}</command-args>"
+    )
     body = "# /assay\n| `--no-judges` | Skip judge-panel. |"  # docs mention the flag
-    return [user(head), json.dumps({"type": "user", "message": {"role": "user",
-            "content": [{"type": "text", "text": body}]}})]
+    return [
+        user(head),
+        json.dumps(
+            {
+                "type": "user",
+                "message": {"role": "user", "content": [{"type": "text", "text": body}]},
+            }
+        ),
+    ]
 
 
 def test_plugin_command_form_is_gated_despite_docs_mentioning_flag(tmp_path):
