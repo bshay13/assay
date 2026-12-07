@@ -36,4 +36,4 @@ Read these before quoting a number.
 
 `tasks/<id>/` with `task.json` (`id`, `title`, `prompt`, `category`, `risk_hint`, `traps`), `seed/` (package + visible `tests/`), `hidden/test_hidden.py`, `solution/` (files overlaying the seed). The request must not hint at the trap. Run `validate`.
 
-Results land in `benchmark/results/` (gitignored). Publish a run by committing its `trials.jsonl` and `meta.json` under `benchmark/published/` with the report output.
+Results land in `benchmark/results/` (gitignored). Published runs live under `benchmark/published/`; the written analysis is [RESULTS.md](./RESULTS.md).

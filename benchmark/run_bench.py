@@ -162,6 +162,15 @@ def build_cmd(arm: str, task: dict, model: str, budget: float) -> list[str]:
     return cmd
 
 
+def is_invalid(r: dict) -> bool:
+    """True for trials where the API/CLI failed before the arm could do its work."""
+    return bool(
+        r.get("parse_error")
+        or (r.get("is_error") and not r.get("cost_usd"))
+        or (r.get("is_error") and "limit" in (r.get("final_text") or "").lower())
+    )
+
+
 def parse_stream(out: str):
     """Return (result_event, [tool names]) from `--output-format stream-json` output."""
     result, uses = None, []
@@ -214,6 +223,9 @@ def run_trial(task: dict, arm: str, trial: int, args, out: Path) -> dict:
     except subprocess.TimeoutExpired:
         rec["timeout"] = True
     rec["wall_s"] = round(time.time() - t0, 1)
+    # An API/CLI failure (rate limit, auth, crash before any work) says nothing
+    # about the arm. Mark it invalid so reports exclude it instead of scoring 0.
+    rec["invalid"] = is_invalid(rec)
     rec.update(score(task, work, task.get("expected_total")))
     shutil.rmtree(work, ignore_errors=True)
     with (out / "trials.jsonl").open("a") as f:
@@ -289,7 +301,10 @@ def boot_ci(xs: list[float], n: int = 4000, seed: int = 7) -> tuple[float, float
 
 def cmd_report(a) -> int:
     d = Path(a.dir)
-    rows = [json.loads(l) for l in (d / "trials.jsonl").read_text().splitlines() if l.strip()]
+    all_rows = [json.loads(l) for l in (d / "trials.jsonl").read_text().splitlines() if l.strip()]
+    rows = [r for r in all_rows if not is_invalid(r)]
+    if len(rows) < len(all_rows):
+        print(f"EXCLUDED {len(all_rows) - len(rows)} invalid trial(s) (API/rate-limit failures). Re-run them.\n")
     arms = sorted({r["arm"] for r in rows}, key=lambda x: (ARMS.index(x) if x in ARMS else 9, x))
     tasks = sorted({r["task"] for r in rows})
     by = {(r["task"], r["arm"]): [] for r in rows}
