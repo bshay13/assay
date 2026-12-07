@@ -1,9 +1,9 @@
 # Demo assets
 
-`assay.gif` (shown in the top-level README) is a recorded walkthrough of
-the plugin validating its own structure — the real test + lint suite running
-green. It is non-interactive on purpose: it demonstrates the repo's rigor
-without staging a fake session.
+`gate-demo.sh` runs the commit gate in a throwaway repo: an agent commits auth
+code with no security review, the hook refuses, and the explicit
+`Security-Review: skipped` trailer is the recorded way through. The top-level
+README quotes its real output. `demo.tape` turns the same script into a GIF.
 
 ## Recording
 

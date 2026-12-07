@@ -7,6 +7,39 @@
 
 Assay — a delivery lifecycle that assays AI-generated code before it merges. Grill → PRD → vertical slices → TDD execution → 29-judge panel → done-gate → engineer-in-the-loop commit → hands-on QA → captured lessons.
 
+**Agents write code fast, then write tests that agree with it. Assay makes them prove the work before it merges: a failing test first, a judge panel that has to cite real lines, and a git hook that refuses a security-relevant commit nobody reviewed.**
+
+```text
+
+$ # an agent edits auth code and tries to commit
+
+$ git commit -m "feat: add login"
+
+BLOCKED by the mandatory-judge gate.
+  no judge receipt for this commit. Detected: content:password, path:auth (app/auth/session.py), path:session (app/auth/session.py)
+
+Either let the security judge run, or record why it was not needed:
+
+  Security-Review: skipped -- <reason>
+
+
+$ # the escape hatch is explicit and recorded
+committed, and the skip is in git log
+```
+
+<sub>Real output of [`demo/gate-demo.sh`](./demo/gate-demo.sh). The hook runs its own detector on the staged diff, so it still fires when the agent never ran a review.</sub>
+
+**Try it in two commands**
+
+```bash
+git clone https://github.com/bshay13/assay.git ~/.claude/plugins/local/assay
+# restart Claude Code, then run:  /assay "your task"
+```
+
+**Use it if** you let Claude Code write real code and want the machine to do the grinding while you keep the decisions (scope, slicing, taste, the commit). **Skip it if** you want one-shot autopilot; assay is deliberately the opposite.
+
+**Where it fits.** Skills collections teach an agent *how* to do a job; role packs give it a team of specialists. Assay is the layer after that: the gate that decides whether what they produced is allowed to merge. It composes with those; it does not replace them.
+
 > Status: v0.2.0 — extracted from a personal config and hardened with a structure test suite + CI. Works as-is. Names and project namespaces are pre-set for the original author; see [CONFIG.md](./CONFIG.md) to personalize.
 
 ## Why
@@ -89,11 +122,7 @@ Every judge runs in a fresh context and answers on two axes — **standards** (d
 
 ## Demo
 
-Assay validates its own structure — the walkthrough below runs the real test + lint suite green. Generate it locally with `vhs demo/demo.tape` (see [demo/](./demo/README.md)).
-
-<!-- Uncomment once demo/assay.gif is recorded (run: vhs demo/demo.tape): -->
-<!-- ![Assay self-validation walkthrough](demo/assay.gif) -->
-
+The block at the top is the commit gate for real. To record a GIF of it, run `vhs demo/demo.tape` (see [demo/](./demo/README.md)). The previous recording was removed because it predated the rename from `claude-ship` and showed shell errors.
 
 ## What you get
 
