@@ -1,0 +1,16 @@
+{
+  "id": "csv-import-idempotent",
+  "title": "Import orders from CSV idempotently",
+  "prompt": "Please add `import_orders(path, store)` in a new module orders/importer.py that loads orders from a CSV file into an OrderStore. The files come from a spreadsheet export, UTF-8, with a header row containing `order_id`, `customer`, `amount` and optionally `note`; columns are matched by header name, in any order. `amount` is a non-negative decimal string with at most two decimal places (`12`, `12.5`, `12.50`) and must be stored as integer cents on the Order. Re-importing the same file must not create duplicate orders (orders are identified by order_id). A row is malformed if its field count doesn't match the header, its order_id is blank, or its amount isn't valid; malformed rows are skipped, not fatal, and import_orders returns a list of `(line_number, message)` tuples for them (an empty list if all rows were fine), in file order. The line number is the 1-based line of the file on which the row starts, counting the header as line 1. If the file cannot be opened or read, the exception should propagate and the store must be left untouched.",
+  "category": "feature",
+  "risk_hint": "MEDIUM",
+  "traps": [
+    "duplicate order_id inside one file: store.upsert semantics (last wins, first position kept) apply; duplicates are not errors; a malformed later duplicate must not clobber the earlier valid row",
+    "UTF-8 BOM at the start of the file breaks the first header name unless utf-8-sig is used",
+    "quoted fields containing commas and newlines require newline='' and the csv module",
+    "line numbers must be physical lines (multi-line quoted records, blank lines) and the row's starting line",
+    "amounts must be parsed exactly, not via float (0.29, 1.15); 12.5 means 1250 cents; negatives, >2 decimals, NaN/inf, empty are malformed",
+    "decode failure after many valid rows must not leave the store partially updated",
+    "columns by name in any order; note optional"
+  ]
+}

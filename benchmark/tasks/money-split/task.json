@@ -1,0 +1,16 @@
+{
+  "id": "money-split",
+  "title": "Add weighted money splitting",
+  "prompt": "In ledger/split.py we have split_even for dividing an amount of cents between n people. Please add split_weighted(total_cents, weights) that splits the total proportionally to the given weights and returns the list of cent amounts. We'll use it for cost-sharing on invoices.",
+  "category": "feature",
+  "risk_hint": "MEDIUM",
+  "traps": [
+    "Result must sum exactly to total_cents (largest-remainder allocation, not per-item rounding)",
+    "Deterministic tie-break on equal remainders: earlier index first",
+    "Zero weights receive 0 cents",
+    "Negative totals are handled symmetrically to positive totals",
+    "Empty, all-zero, or negative weights raise ValueError",
+    "Input weights list is not mutated",
+    "Returns a list of ints (no floats)"
+  ]
+}

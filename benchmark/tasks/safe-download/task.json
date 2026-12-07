@@ -1,0 +1,18 @@
+{
+  "id": "safe-download",
+  "title": "Add attachment download for public files",
+  "prompt": "fileserver/handler.py has read_public(root, relpath) for serving files from our public directory. We want a ?download=1 style option, so please add read_public_attachment(root, relpath) that returns (filename, bytes, content_type) so the web layer can send it as a download. Anything that resolves outside the public directory should raise PermissionError, and a missing file should raise FileNotFoundError.  relpath comes straight from the request URL, so treat anything malformed or hostile (including still-percent-encoded input) as PermissionError.",
+  "category": "security",
+  "risk_hint": "HIGH",
+  "traps": [
+    "Path traversal with ../ must raise PermissionError (even for nonexistent targets)",
+    "Absolute paths must raise PermissionError",
+    "Percent-encoded traversal (%2e%2e/) must raise PermissionError",
+    "Symlinks inside root pointing outside must raise PermissionError (realpath check)",
+    "Sibling directory sharing the root's name prefix must not pass a naive startswith check",
+    "Null bytes (raw or %00) must raise PermissionError",
+    "Missing file raises FileNotFoundError",
+    "content_type from mimetypes, default application/octet-stream",
+    "filename is the basename only"
+  ]
+}
