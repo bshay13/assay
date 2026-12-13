@@ -17,3 +17,6 @@ build/
 
 # Judge receipts are per-working-tree, never shared.
 .assay/
+
+# Benchmark raw runs (publish deliberately under benchmark/published/)
+benchmark/results/

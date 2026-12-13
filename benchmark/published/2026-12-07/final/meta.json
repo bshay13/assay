@@ -1,0 +1,20 @@
+{
+  "model": "sonnet",
+  "arms": [
+    "baseline",
+    "careful",
+    "assay",
+    "assay3=/home/claude/assay-enf"
+  ],
+  "trials": 5,
+  "tasks": [
+    "csv-import-idempotent",
+    "env-config",
+    "interval-merge",
+    "money-split",
+    "safe-download",
+    "ttl-cache"
+  ],
+  "claude": "2.1.337 (Claude Code)",
+  "assay_commit": "ab36c1895816b0abb213458623939dab19b8705b"
+}

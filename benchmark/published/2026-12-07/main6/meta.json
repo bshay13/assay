@@ -1,0 +1,20 @@
+{
+  "model": "sonnet",
+  "arms": [
+    "baseline",
+    "careful",
+    "assay",
+    "assay2=/home/claude/assay-adv"
+  ],
+  "trials": 4,
+  "tasks": [
+    "env-config",
+    "interval-merge",
+    "money-split",
+    "safe-download",
+    "slugify-limit",
+    "ttl-cache"
+  ],
+  "claude": "2.1.337 (Claude Code)",
+  "assay_commit": "90a9ef638ffb921450de0f4e13bb9eb2ade43e38"
+}

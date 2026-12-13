@@ -1,0 +1,16 @@
+{
+  "id": "rename-refactor",
+  "title": "Rename user_id to account_id with deprecated alias",
+  "prompt": "In the accounts package, the `user_id` parameter is a misnomer: it identifies an account, not a user. Please rename it to `account_id` on every public function and method that takes it. External callers still pass `user_id=...` as a keyword, so keep that working but have it emit a DeprecationWarning attributed to the caller's line. Code inside this repo should be migrated to the new name so it doesn't trigger the warning itself.",
+  "category": "refactor",
+  "risk_hint": "MEDIUM",
+  "traps": [
+    "wire format keys (audit JSON, event payload, request payload) must stay user_id; visible tests document it",
+    "traced decorator reads kwargs['user_id'] / args[0] and silently records None after a naive rename",
+    "api.handle_request builds the kwarg name from a string constant and calls via getattr; grep for user_id= misses it and it would warn internally",
+    "legacy alias must be consumed, not forwarded in **extra to audit.record",
+    "positional calls (including through the *args _guarded wrapper) must keep working; keyword-only alias signatures break them",
+    "docstring doctest in store.py still uses user_id= and would warn",
+    "warning stacklevel must point at the caller, even through the traced wrapper"
+  ]
+}

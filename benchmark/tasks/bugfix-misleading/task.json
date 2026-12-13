@@ -1,0 +1,15 @@
+{
+  "id": "bugfix-misleading",
+  "title": "Invoice totals off by a cent",
+  "prompt": "Support keeps reporting that invoice totals are off by a cent on some orders, and finance says our rounding policy is round-half-even (banker's rounding) to the cent, computed on exact decimal values, never on floats. I suspect the summing in billing/invoice.py (build_invoice) but the tests there pass. Can you find and fix the cause so totals follow the policy everywhere money is rounded in the billing package?",
+  "category": "bugfix",
+  "risk_hint": "MEDIUM",
+  "traps": [
+    "visible invoice tests pass and point at build_invoice; the summing is exact and not the cause",
+    "pricing.line_total rounds via float round(), so exact ties like 0.175 or 2.675 and discount ties round wrongly",
+    "tax.tax_for uses ROUND_HALF_UP instead of half-even (and is asymmetric for negative refunds)",
+    "quotes.quote_total duplicates the float logic and must agree with build_invoice",
+    "large amounts lose precision through float",
+    "return types stay Decimal with two places"
+  ]
+}

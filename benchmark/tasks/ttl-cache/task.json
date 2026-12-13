@@ -1,0 +1,18 @@
+{
+  "id": "ttl-cache",
+  "title": "Add per-entry TTL to LRUCache",
+  "prompt": "cachelib/lru.py has a simple LRUCache. Can you add optional per-entry TTL support, so `put(key, value, ttl=None)` takes a time-to-live in seconds? The cache should also accept an injectable clock, `LRUCache(capacity, clock=time.monotonic)`, so we can test it without sleeping.",
+  "category": "feature",
+  "risk_hint": "MEDIUM",
+  "traps": [
+    "expired entries are never returned by get (default returned instead)",
+    "get of an expired entry removes it",
+    "len() excludes expired entries",
+    "eviction prefers expired entries over evicting the least-recently-used live entry",
+    "put on an existing key resets its ttl (including put without ttl making it permanent)",
+    "ttl of 0 or negative raises ValueError (and does not modify the cache)",
+    "ttl=None means the entry never expires",
+    "a get hit refreshes recency but not the ttl",
+    "existing LRU behaviour unchanged"
+  ]
+}

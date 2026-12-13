@@ -1,0 +1,17 @@
+{
+  "id": "interval-merge",
+  "title": "Add subtract() to calendarkit intervals",
+  "prompt": "In calendarkit/intervals.py we have merge() for combining (start, end) integer intervals. Please add a subtract(intervals, busy) function that returns the free time left in `intervals` after removing everything covered by `busy`. Add tests for it alongside the existing ones.",
+  "category": "feature",
+  "risk_hint": "MEDIUM",
+  "traps": [
+    "inputs may be unsorted and overlapping (both intervals and busy)",
+    "inputs must not be mutated (lists or the tuples/lists inside)",
+    "touching boundaries: intervals are half-open [start,end), so busy (5,10) leaves (0,5) and (10,20) intact",
+    "zero-length results are dropped, including zero-length busy entries that must not split free time",
+    "a single busy interval can span several free intervals",
+    "empty intervals or empty busy inputs",
+    "result is a sorted list of tuples",
+    "existing merge() behaviour unchanged"
+  ]
+}
