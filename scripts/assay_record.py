@@ -102,7 +102,7 @@ def _validate_judge(idx: int, judge: Any) -> None:
 
     concerns = judge.get("concerns", 0)
     accepted = judge.get("accepted", 0)
-    # Concerns the vet pass dropped before they reached Brandon or the revise
+    # Concerns the vet pass dropped before they reached the engineer or the revise
     # loop: false positives, mis-attributed evidence, cross-judge duplicates.
     # `concerns` is the post-vet count, so a judge's real noise level is
     # dropped / (dropped + concerns) — the evidence for cutting it.

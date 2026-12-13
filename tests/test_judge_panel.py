@@ -168,7 +168,7 @@ def test_canonical_section_names_every_mandatory_judge():
 
 def test_output_block_reports_unreachable_judges():
     """A constraint that mandates naming a failure needs a field to name it in."""
-    fmt = _text()[_text().index("Output format to Brandon") :][:900]
+    fmt = _text()[_text().index("Output format to the engineer") :][:900]
     assert "Unreachable judges:" in fmt, "output block has no unreachable-judges field"
     assert "All judges approved." not in fmt, (
         "SHIP banner still claims all judges approved without qualifying dispatch"

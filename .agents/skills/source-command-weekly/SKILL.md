@@ -35,7 +35,7 @@ Reads everything /eod wrote across the week. Writes one consolidated retro file.
 /weekly --dry-run                # produce retro file but no curator writes, no Notion prompts
 ```
 
-If today is not Sunday, /weekly still runs but adds a one-line note: "(running off-cycle — last Sunday was YYYY-MM-DD)". Brandon may invoke any day.
+If today is not Sunday, /weekly still runs but adds a one-line note: "(running off-cycle — last Sunday was YYYY-MM-DD)". The engineer may invoke any day.
 
 ## Pipeline
 
@@ -47,7 +47,7 @@ Resolve the window:
 - Find all `memory/projects/<ns>/lessons.md` entries with `[YYYY-MM-DD]` prefix in range.
 - Find all `memory/global/force-bypass-log.md` entries in range.
 
-If window has zero session summaries: surface to Brandon — "No /eod summaries in window. Run /weekly anyway? (yes/no)". Yes proceeds; no aborts.
+If window has zero session summaries: surface to the engineer — "No /eod summaries in window. Run /weekly anyway? (yes/no)". Yes proceeds; no aborts.
 
 ### Step 2: Cross-Project Pattern Detection
 
@@ -71,14 +71,14 @@ If `--no-curator` not set:
 - Update `memory/global/last-curator-run.txt` with today's ISO timestamp.
 - Capture curator output: counts in `_quality/`, `_consolidations/`, `_fixes/`, `_archives/` and net deltas vs last run.
 
-Curator never auto-installs or auto-archives. /weekly surfaces proposal counts in the retro. Brandon reviews `skills/_proposed/` at his discretion.
+Curator never auto-installs or auto-archives. /weekly surfaces proposal counts in the retro. The engineer reviews `skills/_proposed/` at his discretion.
 
 ### Step 4: Operator-Model Drift Check
 
-Compare this week's lessons against `operator-model.md` "Things Brandon hates" and "Things Brandon values" sections. Surface:
+Compare this week's lessons against `operator-model.md` "Things the engineer hates" and "Things the engineer values" sections. Surface:
 
-- Patterns Brandon followed that contradict a stated preference (operator-model entry may be stale).
-- Patterns Brandon repeatedly avoided that aren't in operator-model yet (worth proposing as new entries).
+- Patterns the engineer followed that contradict a stated preference (operator-model entry may be stale).
+- Patterns the engineer repeatedly avoided that aren't in operator-model yet (worth proposing as new entries).
 
 For each: propose to /eod-style at next session, do not auto-write. Add to retro file as "Operator-model candidates."
 
@@ -125,7 +125,7 @@ If file already exists (re-running same Sunday): append a `## Rerun N — <HH:MM
 
 If `--no-notion` not set:
 
-Invoke `notion-bridge`. For each section that matches push categories (per notion-bridge rules — retrospectives, status, board materials, customer-facing docs), prompt Brandon once:
+Invoke `notion-bridge`. For each section that matches push categories (per notion-bridge rules — retrospectives, status, board materials, customer-facing docs), prompt the engineer once:
 
 ```
 Section: Cross-project patterns
@@ -161,7 +161,7 @@ If curator proposed anything: add a line "Review proposals: ls $HOME/.claude/ski
 
 | Step | Failure | Behavior |
 |------|---------|----------|
-| 1 | No summaries in window | Ask Brandon to confirm proceed. |
+| 1 | No summaries in window | Ask the engineer to confirm proceed. |
 | 2 | Lessons missing for a project | Skip that project's contribution. Note in retro. |
 | 3 | skill-curator missing | Skip Step 3 entirely. Note in retro. |
 | 4 | operator-model missing | Skip Step 4. Note in retro. |

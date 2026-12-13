@@ -1,6 +1,6 @@
 ---
 name: ticket-board
-description: Slices an approved spec into thin vertical tickets and maintains them as a DAG. A vertical slice crosses every layer the feature touches — storage, logic, interface — so it is independently testable and yields integrated feedback immediately; horizontal slices (all the schema first, then all the endpoints) hide integration failures until the last step. Each ticket declares what blocks it, which is what lets /implement pick safely and run independent slices in parallel on separate branches. Use when Brandon types /to-tickets, when an approved spec is bigger than one commit, when /assay finds a task needs more than one reviewable diff, or when QA findings need to re-enter the queue as blocking work. Backend and path come from ~/.claude/assay.config.json. Read/write on tickets; never edits code.
+description: Slices an approved spec into thin vertical tickets and maintains them as a DAG. A vertical slice crosses every layer the feature touches — storage, logic, interface — so it is independently testable and yields integrated feedback immediately; horizontal slices (all the schema first, then all the endpoints) hide integration failures until the last step. Each ticket declares what blocks it, which is what lets /implement pick safely and run independent slices in parallel on separate branches. Use when the engineer types /to-tickets, when an approved spec is bigger than one commit, when /assay finds a task needs more than one reviewable diff, or when QA findings need to re-enter the queue as blocking work. Backend and path come from ~/.claude/assay.config.json. Read/write on tickets; never edits code.
 ---
 
 > **Codex notes (generated; edit the `.claude/` source, not this file).**
@@ -123,7 +123,7 @@ Crosses: config → pool executor → `run_walkforward()` → CLI output.
 
 ### Executor context (MEDIUM+ and every `--parallel` ticket)
 
-The sections above are enough for a ticket Brandon runs himself in a session
+The sections above are enough for a ticket the engineer runs himself in a session
 that already has the repo loaded. They are **not** enough for a subagent in a
 fresh worktree, which is what `/implement --parallel` dispatches: it has no
 session context, sees only committed files, and has no way to ask a question.
@@ -191,7 +191,7 @@ numbering itself hints at sequence. One-off tickets (`add`) use
 
 `seam` is copied from the spec's Testing seams table. A slice with no seam
 cannot start a TDD loop, so slicing **fails** rather than emitting one: say
-which behavior has no seam and send Brandon back to `/spec revise`.
+which behavior has no seam and send the engineer back to `/spec revise`.
 
 ## Pipeline
 
@@ -214,7 +214,7 @@ smallest thing that proves the whole stack connects, even if it handles one
 hardcoded case. Everything after widens it.
 
 Run each slice against the four-part test above. Run the whole set against the
-rejection criteria. Re-slice on failure, once, then surface to Brandon.
+rejection criteria. Re-slice on failure, once, then surface to the engineer.
 
 ### Step 3: BUILD THE DAG
 
@@ -296,7 +296,7 @@ file, then by status:
   and that is the QA queue working as designed only if someone eventually
   arrives.
 - **`in-progress`** — almost always a crashed batch. Check whether the branch
-  exists and what is on it, then flag to Brandon. Never silently reset it.
+  exists and what is on it, then flag to the engineer. Never silently reset it.
 - **`blocked`** — read the reason and investigate the obstacle in the code.
   Either re-slice around it (a new ticket id when the approach changed
   fundamentally, an in-place rewrite when it did not) or retire it to the

@@ -1,11 +1,11 @@
 ---
 name: survey
-description: Audits a repository across nine categories and turns the findings that survive vetting into specs or tickets. Answers the one question the rest of the pipeline cannot — what is worth doing — because /spec grills a goal Brandon already has and never finds him one. Fires automatically: branch-scoped inside /assay at Step 8.5, hotspot-scoped on a post-ship cadence, and repo-scoped when /implement finds an empty board. Use when Brandon types /survey, when a ship completes and the cadence is stale, when the ticket board has nothing unblocked, or when he asks what needs attention, what is worth fixing, or where to take a project next. Read-only on source code — proposes, never refactors, never commits.
+description: Audits a repository across nine categories and turns the findings that survive vetting into specs or tickets. Answers the one question the rest of the pipeline cannot — what is worth doing — because /spec grills a goal the engineer already has and never finds him one. Fires automatically: branch-scoped inside /assay at Step 8.5, hotspot-scoped on a post-ship cadence, and repo-scoped when /implement finds an empty board. Use when the engineer types /survey, when a ship completes and the cadence is stale, when the ticket board has nothing unblocked, or when he asks what needs attention, what is worth fixing, or where to take a project next. Read-only on source code — proposes, never refactors, never commits.
 ---
 
 # survey
 
-Every other stage in this system is downstream of an idea Brandon already had.
+Every other stage in this system is downstream of an idea the engineer already had.
 `/spec` grills a goal into a spec; `/to-tickets` cuts the spec; `/implement`
 works the board. None of them find him the goal.
 
@@ -22,7 +22,7 @@ second executor.
 
 - **NEVER edit source code.** The only writes are findings under the project's
   memory tree, tickets through `ticket-board`, and the rejection ledger. If
-  Brandon asks this skill to fix something it found, decline and point at
+  The engineer asks this skill to fix something it found, decline and point at
   `/assay <ticket-id>` or offer to promote the finding.
 - **NEVER run a command that mutates the working tree.** No installs, no
   formatters, no commits, no builds writing outside ignored dirs. Read, search,
@@ -113,7 +113,7 @@ and rejected findings are settled and stop nagging.
 ### Step 1: RECON
 
 Map the territory before judging it. Cheap, and it is what keeps the audit from
-reporting the repo's deliberate decisions back to Brandon as problems.
+reporting the repo's deliberate decisions back to the engineer as problems.
 
 - Read `README`, `CLAUDE.md`/`AGENTS.md`, `CONTRIBUTING`, root config
   (`pyproject.toml`, `package.json`), and CI config.
@@ -131,7 +131,7 @@ reporting the repo's deliberate decisions back to Brandon as problems.
   sight.
 - **Read `rejected.md`.** Everything in it was considered and declined. Without
   this read, a cadence survey re-derives the same rejected finding every week
-  until Brandon stops reading the queue, which is the failure mode that kills
+  until the engineer stops reading the queue, which is the failure mode that kills
   this feature.
 - Check `git log --oneline -30` and churn for what is evolving versus frozen.
 
@@ -185,7 +185,7 @@ coverage it did not have is worse than one that admits its scope.
 
 ### Step 3: VET
 
-**Subagents over-report.** Before a single finding reaches Brandon, the lead
+**Subagents over-report.** Before a single finding reaches the engineer, the lead
 opens every cited location itself and confirms it. Three failure classes, all
 of them common:
 
@@ -279,7 +279,7 @@ for legacy debt, and do not let legacy debt hide because a slice touched it.
 ## Automatic triggers
 
 The command forms above are the manual override. The stage is meant to fire on
-its own — a survey Brandon has to remember to run is a survey that stops
+its own — a survey the engineer has to remember to run is a survey that stops
 running, which is exactly what happened to `/architecture`'s written cadence.
 
 | Trigger | Scope | Effort | Blocks? |

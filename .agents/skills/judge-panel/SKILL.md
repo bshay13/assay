@@ -1,6 +1,6 @@
 ---
 name: judge-panel
-description: Multi-judge code review system invoked before any commit by /assay command. Reviews diffs at five risk tiers (TRIVIAL, LOW, MEDIUM, HIGH, CRITICAL) using a roster of 29 specialized judges across three tiers. Use when about to commit code changes, when /assay is invoked, when a diff needs review, or when Brandon explicitly requests "judge this" or "review this diff". Tier 1 judges focus on code quality and run as fresh-context subagents. Tier 2 judges focus on systemic risks (security, threat modeling, cost). Tier 3 judges apply business and product wisdom for strategic decisions. Risk tier determines which subset is invoked. Brandon can override with --judges, --no-judges, or --risk flags. Returns aggregate verdict of ship, revise, or block with structured concerns.
+description: Multi-judge code review system invoked before any commit by /assay command. Reviews diffs at five risk tiers (TRIVIAL, LOW, MEDIUM, HIGH, CRITICAL) using a roster of 29 specialized judges across three tiers. Use when about to commit code changes, when /assay is invoked, when a diff needs review, or when the engineer explicitly requests "judge this" or "review this diff". Tier 1 judges focus on code quality and run as fresh-context subagents. Tier 2 judges focus on systemic risks (security, threat modeling, cost). Tier 3 judges apply business and product wisdom for strategic decisions. Risk tier determines which subset is invoked. The engineer can override with --judges, --no-judges, or --risk flags. Returns aggregate verdict of ship, revise, or block with structured concerns.
 ---
 
 > **Codex notes (generated; edit the `.claude/` source, not this file).**
@@ -119,7 +119,7 @@ which is worse than no judge: it is unfalsifiable, and the name lends borrowed
 authority to whatever the model would have said anyway. Judge the question.
 
 22. **Offer Clarity** (Hormozi lens) — state the value of what this ships in one sentence a buyer would repeat. If that sentence needs a preamble, the offer is unclear. Name what the user gives up and what they get, and whether the change moves either.
-23. **Leverage** (Naval lens) — does the shipped thing scale with Brandon's attention or independent of it? Name the per-use human step, if any. A change that adds recurring manual work is negative leverage however good it is otherwise.
+23. **Leverage** (Naval lens) — does the shipped thing scale with the engineer's attention or independent of it? Name the per-use human step, if any. A change that adds recurring manual work is negative leverage however good it is otherwise.
 24. **Reversibility** (Bezos lens) — is this a one-way door? Name the specific thing that becomes expensive to undo: a stored format, a published interface, a user expectation. If it is reversible, say so plainly and stop arguing for caution.
 25. **Durability** (Buffett lens) — would this still be the right call in ten years, or does it depend on a condition that is currently true by accident? Name the assumption with the shortest shelf life.
 26. **Inversion** (Munger lens) — assume this has failed catastrophically six months out. Write the one-paragraph cause. Then say whether the diff makes that cause more or less likely. Second-order effects only; first-order defects belong to Tier 1.
@@ -233,9 +233,9 @@ Full Tier 1 + full Tier 2 + relevant Tier 3:
 
 ## Override Flags
 
-Brandon can override the tier-based selection via `/assay`:
+The engineer can override the tier-based selection via `/assay`:
 
-- `/assay --no-judges "<task>"` — skip the panel entirely. Used for trivial fixes Brandon already verified. Does NOT skip 2 Security on a security-tagged diff (see The Mandatory Set) — that judge is not overridable at any tier. The pre-pass still runs: the any-tier Security floor is tag-conditional, so suppressing tag detection would suppress the exception it triggers.
+- `/assay --no-judges "<task>"` — skip the panel entirely. Used for trivial fixes the engineer already verified. Does NOT skip 2 Security on a security-tagged diff (see The Mandatory Set) — that judge is not overridable at any tier. The pre-pass still runs: the any-tier Security floor is tag-conditional, so suppressing tag detection would suppress the exception it triggers.
 - `/assay --judges=karpathy,security "<task>"` — invoke only the named judges. Match by name (case-insensitive, partial match allowed). The pre-pass still runs, because Aggregation rule 0's mandatory set is tag-conditional and an explicit list does not suppress 2 Security on a security-tagged diff.
 - `/assay --judges=tier1 "<task>"` — invoke all of Tier 1.
 - `/assay --judges=+hormozi "<task>"` — add judges to the tier defaults (the `+` prefix).
@@ -259,7 +259,7 @@ Each judge call must:
 "concerns": [up to 3 items],
 "concrete_suggestion": "<one specific change>" | null
 }
-4. A judge that errors, returns nothing, or returns unparseable output is recorded `verdict: "unreachable"` and the panel continues without it. There is no wall-clock timeout: the dispatch mechanism exposes no timeout parameter, and a number stated here would be enforced by nobody. Quorum is the real guard — `/assay` Step 8 surfaces to Brandon when fewer than half the expected judges report.
+4. A judge that errors, returns nothing, or returns unparseable output is recorded `verdict: "unreachable"` and the panel continues without it. There is no wall-clock timeout: the dispatch mechanism exposes no timeout parameter, and a number stated here would be enforced by nobody. Quorum is the real guard — `/assay` Step 8 surfaces to the engineer when fewer than half the expected judges report.
 
 When invoking multiple judges, parallelize the calls: issue every judge's Agent dispatch in a single message so they run concurrently. Judge Dispatch below is the single description of the mechanism.
 
@@ -274,9 +274,9 @@ to find something, produce concerns faster than they produce signal. This
 skill's own output contract already admits it: the run record enforces
 `accepted <= concerns` per judge *because* raised and acted-on are different
 numbers. Without a vetting step, that gap is measuring noise, and the revise
-loop spends Brandon's attention on it.
+loop spends the engineer's attention on it.
 
-So before any concern reaches aggregation, Brandon, or the revise loop, the
+So before any concern reaches aggregation, the engineer, or the revise loop, the
 lead re-opens every cited location in the diff and confirms it. Three failure
 classes, all common:
 
@@ -333,10 +333,10 @@ post-vet count:
 2. If 2+ judges return the same `concern` (semantic match, not exact string) → promote to `must_address_before_ship`.
 3. If a single judge returns a `nit` not echoed by others → put in `log_for_later`.
 4. If every dispatched judge returned `approve` → aggregate verdict is `ship`. A judge that returned `unreachable` has not approved, so this rule does not apply while any judge is still unreachable.
-5. Mixed approve/nit with no blocks → aggregate verdict is `revise`. Brandon decides whether to address each item now or log.
-6. Any non-mandatory judge left `unreachable` after one re-dispatch downgrades a `ship` to `revise`, and is named in the output. Silence is not consent; Brandon decides whether to proceed without that lens.
+5. Mixed approve/nit with no blocks → aggregate verdict is `revise`. The engineer decides whether to address each item now or log.
+6. Any non-mandatory judge left `unreachable` after one re-dispatch downgrades a `ship` to `revise`, and is named in the output. Silence is not consent; the engineer decides whether to proceed without that lens.
 
-Output format to Brandon:
+Output format to the engineer:
 JUDGE PANEL RESULT (risk tier: <tier>)
 Verdict: SHIP | REVISE | BLOCK
 Judges invoked: <list>
@@ -417,29 +417,29 @@ Approximate token cost per invocation:
 - HIGH: 25-40K tokens (8-12 judges, parallel)
 - CRITICAL: 50-80K tokens (16-25 judges, parallel)
 
-If a CRITICAL change is anticipated to exceed 100K tokens, surface this to Brandon before invoking and offer to split the review into batches.
+If a CRITICAL change is anticipated to exceed 100K tokens, surface this to the engineer before invoking and offer to split the review into batches.
 
 ## Project-Specific Tuning
 
-The skill consults `$HOME/.claude/memory/projects/<project>/lessons.md` before invoking judges. If past lessons indicate Brandon has consistently dismissed a particular concern category (e.g., "Brandon has rejected 5 accessibility nits on auto-co internal tools"), reduce that judge's weight or skip them for that project at LOW/MEDIUM tier. Always still invoke at HIGH/CRITICAL.
+The skill consults `$HOME/.claude/memory/projects/<project>/lessons.md` before invoking judges. If past lessons indicate the engineer has consistently dismissed a particular concern category (e.g., "The engineer has rejected 5 accessibility nits on auto-co internal tools"), reduce that judge's weight or skip them for that project at LOW/MEDIUM tier. Always still invoke at HIGH/CRITICAL.
 
 ## Self-Update Hook
 
-When Brandon overrides a judge verdict ("ship anyway") or repeatedly dismisses a concern type, append a lesson to the project's lessons.md via the `project-memory` skill. Format:
+When the engineer overrides a judge verdict ("ship anyway") or repeatedly dismisses a concern type, append a lesson to the project's lessons.md via the `project-memory` skill. Format:
 
-`<ISO-timestamp> | judge-panel feedback | Brandon dismissed <judge>:<concern-type> on <change-type>; reduce weight for this combination | judge-tuning,<project>`
+`<ISO-timestamp> | judge-panel feedback | The engineer dismissed <judge>:<concern-type> on <change-type>; reduce weight for this combination | judge-tuning,<project>`
 
-After 3 such dismissals of the same combination, the `operator-model` skill should be notified to update Brandon's preference profile.
+After 3 such dismissals of the same combination, the `operator-model` skill should be notified to update the engineer's preference profile.
 
 ## Hard Constraints
 
-- NEVER auto-bypass the panel for HIGH or CRITICAL changes, even if Brandon's history suggests he would approve.
+- NEVER auto-bypass the panel for HIGH or CRITICAL changes, even if the engineer's history suggests he would approve.
 - NEVER reveal one judge's output to another judge (each must reason independently).
 - NEVER let the agent that wrote the diff also judge it. A fresh context per judge is the mechanism, not a nicety.
 - NEVER return `ship` on a standards-clean diff that misses the spec. The spec axis is not optional.
 - NEVER skip a judge in The Mandatory Set. That binds every path which would otherwise return a verdict without it: a TRIVIAL classification, `--no-judges`, a tier template that omits the judge, and a pre-pass that failed before it could raise a tag.
 - NEVER narrow The Mandatory Set anywhere but in The Mandatory Set itself. A second enumeration is the defect, not a convenience.
-- NEVER let a concern reach Brandon, the revise loop, or the aggregate verdict
+- NEVER let a concern reach the engineer, the revise loop, or the aggregate verdict
   without the vet pass re-opening its cited location. An unvetted concern is a
   claim, not a finding.
 - NEVER vet a concern by asking another agent. The lead re-reads the code
@@ -448,7 +448,7 @@ After 3 such dismissals of the same combination, the `operator-model` skill shou
   `dropped` field, because a judge that is mostly noise can only be cut with
   evidence.
 - ALWAYS produce a verdict, even when some judges are unreachable, and ALWAYS
-  name every unreachable judge in the output block. A failure Brandon cannot
+  name every unreachable judge in the output block. A failure the engineer cannot
   see is a failure that will be repeated.
 - NEVER return `ship` while a mandatory judge is unreachable. See Aggregation
   rule 0 — one re-dispatch, then `block`.

@@ -22,7 +22,7 @@ Use this skill when the user asks to run the migrated source command `cross-lear
 
 Scans `$HOME/.claude/memory/projects/<ns>/lessons.md` for recurring patterns across namespaces and proposes promotion to system-level: new skill, global AGENTS.md rule, or operator-model entry. Federation, not duplication — never edits the source lessons files except to tag federated entries.
 
-Companion to `skill-curator` (which works on skill files) and `operator-model` (which works on Brandon's preferences). This works on lessons.
+Companion to `skill-curator` (which works on skill files) and `operator-model` (which works on the engineer's preferences). This works on lessons.
 
 ## Flag Parsing (Step 0)
 
@@ -73,19 +73,19 @@ For each surviving cluster, decide proposal type using this priority:
 |---------------|---------------|-------------|
 | Multi-step operational sequence (≥3 steps implied, reusable workflow) | **New skill** | `$HOME/.claude/skills/_proposed/<slug>/SKILL.md` |
 | Constraint applicable across all projects (do X / never Y at the system level) | **AGENTS.md rule** | `$HOME/.claude/skills/_proposed/_claude-md/<date>-<slug>.md` |
-| Brandon-preference signal (style, tooling, communication, decision pattern) | **Operator-model entry** | `$HOME/.claude/skills/_proposed/_operator-model/<date>-<slug>.md` |
+| Engineer-preference signal (style, tooling, communication, decision pattern) | **Operator-model entry** | `$HOME/.claude/skills/_proposed/_operator-model/<date>-<slug>.md` |
 | Cross-cutting code/diff pattern (anti-pattern that hookify could enforce) | **Hookify rule proposal** | `$HOME/.claude/skills/_proposed/_hookify/<date>-<slug>.md` |
-| Ambiguous | Present all candidate types to Brandon, let him pick. |
+| Ambiguous | Present all candidate types to the engineer, let him pick. |
 
 Each proposal file must contain:
 - `## Cluster` — the topic and entry count.
 - `## Source lessons` — verbatim quotes with `<project> | <timestamp> | <lesson>` prefix.
 - `## Proposed promotion` — full text of the proposed skill/rule/entry, ready to copy.
-- `## Brandon-action options` — promote / refine / reject / defer-to-curator.
+- `## Engineer-action options` — promote / refine / reject / defer-to-curator.
 
 ### Step 4: APPROVAL LOOP
 
-Present proposals one at a time to Brandon. For each:
+Present proposals one at a time to the engineer. For each:
 
 ```
 Cluster: <topic>  (<N> entries, projects: <list>)
@@ -96,9 +96,9 @@ Actions: (p)romote / (r)efine / (s)kip / (d)efer
 ```
 
 - **promote** → move proposal file to its target location (skill → `~/.claude/skills/<slug>/`, AGENTS.md → append diff to `~/.claude/AGENTS.md` after showing diff, operator-model → invoke `operator-model` skill with the proposed entry, hookify → leave in `_proposed/_hookify/` for hookify plugin to pick up).
-- **refine** → Brandon edits text inline, then re-prompt.
+- **refine** → the engineer edits text inline, then re-prompt.
 - **skip** → leave file in `_proposed/`, marked rejected with date.
-- **defer** → leave file in `_proposed/`, no mark — Brandon revisits later.
+- **defer** → leave file in `_proposed/`, no mark — the engineer revisits later.
 
 Never auto-promote. Never auto-edit AGENTS.md without showing the exact diff line.
 
@@ -124,7 +124,7 @@ Next: review _proposed/ at your convenience; rerun /cross-learn after ~10 more l
 ## Hard Constraints
 
 - NEVER edit source `lessons.md` except to append `,federated:<slug>` to the tags column per Step 5.
-- NEVER auto-promote. Every promotion is per-cluster Brandon approval.
+- NEVER auto-promote. Every promotion is per-cluster engineer approval.
 - NEVER write to `AGENTS.md` without showing the diff line and getting explicit yes.
 - NEVER cluster within a single project — defer to `skill-curator` for those.
 - NEVER overwrite an existing proposal file. Suffix with `-2`, `-3` on collision.
@@ -135,7 +135,7 @@ Next: review _proposed/ at your convenience; rerun /cross-learn after ~10 more l
 
 - Manually: when any project's `lessons.md` crosses 20+ entries.
 - Auto-trigger candidates (not wired yet): end of `/assay` Step 13 if `skill-curator` is also due AND total lessons across projects ≥ 30 since last `/cross-learn` run.
-- Brandon asks: "what patterns are repeating across projects" / "any system-level lessons hiding" / "federate the lessons".
+- The engineer asks: "what patterns are repeating across projects" / "any system-level lessons hiding" / "federate the lessons".
 
 ## Failure Modes
 
@@ -144,15 +144,15 @@ Next: review _proposed/ at your convenience; rerun /cross-learn after ~10 more l
 | Project dir missing | Skip that project, note in report. |
 | `lessons.md` empty | Skip silently. |
 | `_proposed/` dir missing | Create it. |
-| Brandon types stop mid-loop | Save remaining clusters to `~/.claude/memory/sessions/<id>/cross-learn-pending.md`. Exit clean. |
+| The engineer types stop mid-loop | Save remaining clusters to `~/.claude/memory/sessions/<id>/cross-learn-pending.md`. Exit clean. |
 | Operator-model skill unavailable | Write proposal to `_proposed/_operator-model/` and surface manual-edit instructions. |
 
 ## Coordination
 
 - `skill-curator` — non-overlapping. Curator works on skill files; cross-learn works on lesson entries. Each can produce skill proposals; both land in `_proposed/`. No collision because slug includes source (`cross-learn-<slug>` vs `curator-<slug>`).
-- `operator-model` — cross-learn proposes entries; the operator-model skill performs the actual append with Brandon-approved diff preview.
+- `operator-model` — cross-learn proposes entries; the operator-model skill performs the actual append with engineer-approved diff preview.
 - `project-memory` — cross-learn reads its files; writes only the `[federated → ...]` tag.
-- `hookify` plugin — cross-learn drops proposals in `_proposed/_hookify/`; Brandon runs `/hookify` separately to wire them up.
+- `hookify` plugin — cross-learn drops proposals in `_proposed/_hookify/`; the engineer runs `/hookify` separately to wire them up.
 
 ## Quick Reference
 

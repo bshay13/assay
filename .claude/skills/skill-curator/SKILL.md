@@ -1,6 +1,6 @@
 ---
 name: skill-curator
-description: Reviews all installed skills weekly to detect duplicates, stale, broken, and low-quality skills. Proposes consolidations, archives, and new skills from observed multi-step task patterns. Never auto-installs or auto-modifies — all changes are proposals that Brandon reviews. Tracks skill invocation counts in skill-stats.json. Delegates skill validation to plugin-dev plugin's skill-reviewer and plugin-validator agents when available. Use when /curate is invoked manually, when 7+ days have passed since last curator run (checked at end of every /assay), when Brandon asks "what skills do I have" or "audit my skills", or after a task that took 5+ tool calls and produced a generalizable pattern (proposes a new skill draft). Pinned skills are protected: judge-panel, project-memory, session-recall, operator-model, skill-curator, done-gate, commit-protocol, notion-bridge, mcp-router, spec-builder, postmortem, ticket-board, tdd-loop, qa-queue, context-glossary, architecture-scan. Never archives or modifies pinned skills.
+description: Reviews all installed skills weekly to detect duplicates, stale, broken, and low-quality skills. Proposes consolidations, archives, and new skills from observed multi-step task patterns. Never auto-installs or auto-modifies — all changes are proposals that the engineer reviews. Tracks skill invocation counts in skill-stats.json. Delegates skill validation to plugin-dev plugin's skill-reviewer and plugin-validator agents when available. Use when /curate is invoked manually, when 7+ days have passed since last curator run (checked at end of every /assay), when the engineer asks "what skills do I have" or "audit my skills", or after a task that took 5+ tool calls and produced a generalizable pattern (proposes a new skill draft). Pinned skills are protected: judge-panel, project-memory, session-recall, operator-model, skill-curator, done-gate, commit-protocol, notion-bridge, mcp-router, spec-builder, postmortem, ticket-board, tdd-loop, qa-queue, context-glossary, architecture-scan. Never archives or modifies pinned skills.
 ---
 
 # Skill Curator: Weekly Self-Curation Loop
@@ -9,7 +9,7 @@ This is the self-learning keystone. The curator makes the system get more capabl
 
 ## Core Principle: Propose, Never Execute
 
-Every action the curator takes is a proposal. Brandon reviews and promotes. The curator NEVER:
+Every action the curator takes is a proposal. The engineer reviews and promotes. The curator NEVER:
 - Auto-archives a skill.
 - Auto-deletes a skill.
 - Auto-modifies a skill's description or behavior.
@@ -18,7 +18,7 @@ Every action the curator takes is a proposal. Brandon reviews and promotes. The 
 The curator ALWAYS:
 - Writes proposals to $HOME/.claude/skills/_proposed/.
 - Generates reports to $HOME/.claude/memory/global/curator-report-<YYYY-MM-DD>.md.
-- Surfaces proposals to Brandon for review.
+- Surfaces proposals to the engineer for review.
 
 ## Pinned Skills (Off-Limits)
 
@@ -41,7 +41,7 @@ These are protected from all archive/modify proposals. They are the system's fou
 - context-glossary
 - architecture-scan
 
-Proposals affecting these are silently dropped with a log entry. Brandon can modify these manually if needed.
+Proposals affecting these are silently dropped with a log entry. The engineer can modify these manually if needed.
 
 This list is mirrored in `$HOME/.claude/CLAUDE.md` under `## Pinned Custom Skills` as a second source of truth. Keep them in sync.
 
@@ -51,9 +51,9 @@ The curator reviews skills in three locations:
 
 1. $HOME/.claude/skills/<name>/SKILL.md — custom skills (this layer).
 2. Plugin-shipped skills — discovered via `claude plugin list` and inspection of each plugin's skills/ directory.
-3. $HOME/.claude/skills/_proposed/<name>/SKILL.md — pending proposals (curator-generated, awaiting Brandon review).
+3. $HOME/.claude/skills/_proposed/<name>/SKILL.md — pending proposals (curator-generated, awaiting the engineer review).
 
-Plugin-shipped skills are inventoried but only flagged. The curator NEVER modifies plugin-shipped skills directly — those are upstream. Brandon disables them via `/plugin disable` if not needed.
+Plugin-shipped skills are inventoried but only flagged. The curator NEVER modifies plugin-shipped skills directly — those are upstream. The engineer disables them via `/plugin disable` if not needed.
 
 ## Detection Categories
 
@@ -117,11 +117,11 @@ The curator maintains `$HOME/.claude/memory/global/skill-stats.json`:
 
 Stats update mechanism:
 - Increment `invocations` and update `last_invoked` whenever a skill fires (via hook or end-of-task report).
-- Increment `corrections` when Brandon corrects a skill's output in-session.
+- Increment `corrections` when the engineer corrects a skill's output in-session.
 - Increment `blocked_outputs` when done-gate blocks a commit due to this skill's output.
-- Increment `user_overrides` when Brandon overrides this skill's decision (e.g., /assay --no-judges after the skill said to invoke).
+- Increment `user_overrides` when the engineer overrides this skill's decision (e.g., /assay --no-judges after the skill said to invoke).
 
-Stats are append-update only. Never decrement. Brandon can manually edit if needed.
+Stats are append-update only. Never decrement. The engineer can manually edit if needed.
 
 ## Self-Creation: Proposing New Skills
 
@@ -129,7 +129,7 @@ After any task that meets ALL of these conditions:
 
 1. Used 5+ tool calls.
 2. Produced a generalizable pattern (not project-specific implementation).
-3. Brandon did not explicitly say "do not log this".
+3. The engineer did not explicitly say "do not log this".
 4. No existing skill covers this pattern (curator checks descriptions for overlap).
 
 The curator proposes a new skill draft at `$HOME/.claude/skills/_proposed/<proposed-name>/SKILL.md`.
@@ -137,11 +137,11 @@ The curator proposes a new skill draft at `$HOME/.claude/skills/_proposed/<propo
 The proposal must include:
 - Full YAML frontmatter (name, description).
 - Skill body explaining when to use, what it does, hard constraints.
-- A `_proposal_metadata.md` sibling file with: trigger task, lessons that motivated the proposal, expected invocation frequency, plugin dependencies, suggested location (custom skills vs plugin), Brandon-action options (promote / refine / reject).
+- A `_proposal_metadata.md` sibling file with: trigger task, lessons that motivated the proposal, expected invocation frequency, plugin dependencies, suggested location (custom skills vs plugin), engineer-action options (promote / refine / reject).
 
-The curator NEVER moves the proposal out of _proposed/ on its own. Brandon promotes by:
+The curator NEVER moves the proposal out of _proposed/ on its own. The engineer promotes by:
 - Moving the directory: `mv $HOME/.claude/skills/_proposed/<name>/ $HOME/.claude/skills/<name>/`
-- Or running `/curate promote <name>` (if Brandon has set up a slash command for this).
+- Or running `/curate promote <name>` (if the engineer has set up a slash command for this).
 
 ## Plugin-Dev Delegation
 
@@ -173,7 +173,7 @@ Custom skills: <count> | Plugin skills: <count>
 - Quality rewrites proposed: <count>
 - New skills proposed: <count>
 
-## Action Required from Brandon
+## Action Required from the engineer
 - [ ] Review duplicates: <list of proposal files>
 - [ ] Review archives: <list>
 - [ ] Apply fixes: <list>
@@ -182,7 +182,7 @@ Custom skills: <count> | Plugin skills: <count>
 - [ ] Review regressions detected by Tool-Testing Proposal Flow: <list>
 
 ## Regressions Detected
-- <skill>: trigger accuracy dropped <current_pass>/<total> → <proposed_pass>/<total>. Report: <path>. Brandon decision required.
+- <skill>: trigger accuracy dropped <current_pass>/<total> → <proposed_pass>/<total>. Report: <path>. Engineer decision required.
 
 ## Top 5 Most-Invoked Skills (last 7 days)
 1. <skill>: <count>
@@ -207,7 +207,7 @@ Custom skills: <count> | Plugin skills: <count>
 
 ## Tool-Testing Proposal Flow
 
-Anthropic finding: dedicating an agent to test tool descriptions against synthetic invocations surfaced bugs and nuance that improved task completion time ~40% for downstream agents. The skill-curator inherits this pattern in proposal-only form — never auto-rewrites a skill description, only surfaces the data to Brandon.
+Anthropic finding: dedicating an agent to test tool descriptions against synthetic invocations surfaced bugs and nuance that improved task completion time ~40% for downstream agents. The skill-curator inherits this pattern in proposal-only form — never auto-rewrites a skill description, only surfaces the data to the engineer.
 
 Trigger: any time the curator generates a proposal (new skill, quality rewrite, broken-fix) that includes a `description:` field change.
 
@@ -239,7 +239,7 @@ Procedure:
    - <bug 1>
    - <bug 2>
    
-   ## Brandon decision
+   ## Engineer decision
    - [ ] Adopt proposed
    - [ ] Keep current
    - [ ] Refine further (notes below)
@@ -248,17 +248,17 @@ Procedure:
 Constraints:
 
 - This flow NEVER edits the skill in place. Proposal + report only.
-- Synthetic phrases are derived from the description itself; the scorer is therefore partially self-referential — a description that is internally consistent but wrong about real triggers will pass. Brandon's review is the second check; the score is one input, not a verdict.
+- Synthetic phrases are derived from the description itself; the scorer is therefore partially self-referential — a description that is internally consistent but wrong about real triggers will pass. The engineer's review is the second check; the score is one input, not a verdict.
 - If `plugin-dev:skill-reviewer` agent is installed, delegate scoring to it — stronger heuristics than the curator's inline scorer. If skill-reviewer errors or times out, fall back to inline scoring and annotate the report with `scorer: inline (skill-reviewer unavailable)`.
-- A proposal where `proposed_pass < current_pass` AND distractor accuracy did not improve is flagged as a regression. Flag is surfaced inline to Brandon at proposal-generation time (not just in the background curator report) AND noted in the curator report's "Regressions Detected" section.
+- A proposal where `proposed_pass < current_pass` AND distractor accuracy did not improve is flagged as a regression. Flag is surfaced inline to the engineer at proposal-generation time (not just in the background curator report) AND noted in the curator report's "Regressions Detected" section.
 
 Run cadence: every time a description proposal is generated. Not a standalone weekly pass — it piggybacks on existing proposal triggers.
 
-Limitation acknowledged: this flow does NOT routinely test installed pinned skills (judge-panel, done-gate, etc.) because those generate no proposals. To audit a pinned skill's trigger accuracy, Brandon manually invokes `/curate test <skill-name>` (slash command to be defined separately).
+Limitation acknowledged: this flow does NOT routinely test installed pinned skills (judge-panel, done-gate, etc.) because those generate no proposals. To audit a pinned skill's trigger accuracy, the engineer manually invokes `/curate test <skill-name>` (slash command to be defined separately).
 
 ## Postmortem Skip Analytics
 
-The curator reads `$HOME/.claude/memory/global/postmortem-skipped-log.md` on every full run. Format per line: `<ISO-timestamp> | <failure_step> | <reason>`. The file is append-only and written by the `postmortem` skill when Brandon explicitly skips a postmortem.
+The curator reads `$HOME/.claude/memory/global/postmortem-skipped-log.md` on every full run. Format per line: `<ISO-timestamp> | <failure_step> | <reason>`. The file is append-only and written by the `postmortem` skill when the engineer explicitly skips a postmortem.
 
 For each curator pass:
 
@@ -275,11 +275,11 @@ For each curator pass:
      - DONE_GATE: <count>
      - (etc.)
    Recent skip reasons: <up to 5 most recent reason strings>
-   Possible causes (Brandon picks):
+   Possible causes (The engineer picks):
      - Postmortem prompts too long → consider tuning postmortem skill's auto-mode flow.
      - Root-cause questions too vague → consider tightening question 1/2 wording.
      - Postmortem feels redundant for a specific failure_step → consider auto-skipping that step.
-     - Brandon hasn't seen value yet → consider surfacing a sample report.
+     - The engineer hasn't seen value yet → consider surfacing a sample report.
    ```
 
 4. **Per-step pattern detection** — if a single failure_step accounts for 3+ skips, propose a postmortem skill description tweak to lower friction for that step (e.g., skip the routing menu for JUDGE blocks since judge feedback is already structured). Proposal goes to `_proposed/_quality/<date>-postmortem-skip-pattern.md`.
@@ -291,7 +291,7 @@ The skip log itself is never modified by the curator. Read-only.
 
 The curator runs in these scenarios:
 
-1. **Manual** — Brandon runs `/curate` (slash command defined separately).
+1. **Manual** — the engineer runs `/curate` (slash command defined separately).
 2. **Scheduled** — At end of every `/assay`, check `$HOME/.claude/memory/global/last-curator-run.txt`. If 7+ days have passed (or file does not exist), trigger a background curator pass after the ship completes.
 3. **Post-task proposal** — After any task meeting the self-creation criteria above, run only the propose-new-skill flow (not full audit).
 
@@ -310,7 +310,7 @@ Modes:
 
 - **session-recall** — curator queries past sessions to verify a proposed new skill's pattern is genuinely recurring.
 - **project-memory** — curator scans lessons.md across projects to find patterns that should become skills (3+ similar lessons across projects = candidate skill).
-- **operator-model** — curator updates Brandon's preferences when patterns indicate (e.g., "Brandon dismissed accessibility nits 5 times → update operator-model under Things Brandon Hates: low-stakes accessibility nags").
+- **operator-model** — curator updates the engineer's preferences when patterns indicate (e.g., "The engineer dismissed accessibility nits 5 times → update operator-model under Things the engineer Hates: low-stakes accessibility nags").
 - **judge-panel** — curator tracks judge dismissal patterns and proposes weight adjustments.
 
 ## Plugin Compatibility
@@ -323,10 +323,10 @@ Enhanced by:
 
 ## Hard Constraints
 
-- NEVER auto-install a proposal. Proposals stay in _proposed/ until Brandon promotes.
+- NEVER auto-install a proposal. Proposals stay in _proposed/ until the engineer promotes.
 - NEVER archive, delete, or modify a pinned skill. Pinned list is hardcoded above.
 - NEVER modify plugin-shipped skills. Those are upstream.
-- NEVER run full audit more than once per 7 days unless Brandon explicitly invokes /curate.
+- NEVER run full audit more than once per 7 days unless the engineer explicitly invokes /curate.
 - ALWAYS write the curator report, even if no actions are needed (negative result is informative).
 - ALWAYS preserve skill-stats.json's history. Append-update only.
 - ALWAYS validate _proposed/ proposals against plugin-dev's plugin-validator before surfacing if the plugin is installed.
@@ -336,4 +336,4 @@ Enhanced by:
 - skill-stats.json missing or corrupt → recreate as `{}`. Log warning. Continue.
 - plugin-dev missing → use inline hardcoded validation rules. Note degradation in report.
 - _proposed/ directory missing → create it. Continue.
-- Curator report write fails → retry once, then log error and surface to Brandon. Do not silently swallow.
+- Curator report write fails → retry once, then log error and surface to the engineer. Do not silently swallow.

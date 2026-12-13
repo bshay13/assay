@@ -1,7 +1,7 @@
 """Guard the survey stage, the judge vet pass, and the rejection ledger.
 
 The survey stage is automatic: it fires from inside the pipeline and from a
-cadence check, not from Brandon remembering to type a command. That makes it
+cadence check, not from the engineer remembering to type a command. That makes it
 exactly the kind of thing that can quietly stop working — nobody notices a
 background pass that no longer runs. These tests hold the wiring, and the
 recorder vocabulary that makes the stage measurable once it does run.

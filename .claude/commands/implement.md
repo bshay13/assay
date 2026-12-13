@@ -1,6 +1,6 @@
 ---
 name: implement
-description: Batch executor for the ticket board. Walks the DAG, picks unblocked tickets, and runs a full /assay on each with the TDD loop and judge panel — then stops at done-gate and queues the finished diff for Brandon rather than committing it. Gets the throughput of an unattended night shift without handing over commit authority, which the completion contract reserves for a human. Use when the board has unblocked tickets and Brandon wants several slices worked through in one sitting, or when he says "work the board", "keep going", or "do the next few tickets". On an empty board it runs /survey rather than idling, so a dry board becomes findings instead of a dead end.
+description: Batch executor for the ticket board. Walks the DAG, picks unblocked tickets, and runs a full /assay on each with the TDD loop and judge panel — then stops at done-gate and queues the finished diff for the engineer rather than committing it. Gets the throughput of an unattended night shift without handing over commit authority, which the completion contract reserves for a human. Use when the board has unblocked tickets and the engineer wants several slices worked through in one sitting, or when he says "work the board", "keep going", or "do the next few tickets". On an empty board it runs /survey rather than idling, so a dry board becomes findings instead of a dead end.
 argument-hint: [<ticket-id>] [--count=<n>] [--all-unblocked] [--parallel] [--dry-run] [--stop-on-fail] [--no-survey]
 ---
 
@@ -27,7 +27,7 @@ Reads the ticket DAG, runs `/assay` on unblocked tickets back to back, and parks
 
 ## The bargain
 
-The playbook this pattern comes from runs agents unattended overnight in a container and lets them commit. That collides head-on with the completion contract: Brandon sees a commit overview and approves before anything lands. Rather than pick one, `/implement` splits the difference at the only point that matters.
+The playbook this pattern comes from runs agents unattended overnight in a container and lets them commit. That collides head-on with the completion contract: The engineer sees a commit overview and approves before anything lands. Rather than pick one, `/implement` splits the difference at the only point that matters.
 
 Everything up to and including done-gate runs unattended and back to back — plan, TDD cycles, judges, revision loops, the full nine checks. **The run then stops at Check 8 and queues the diff.** Commit authority never moves.
 

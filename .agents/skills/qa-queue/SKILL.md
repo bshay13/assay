@@ -1,6 +1,6 @@
 ---
 name: qa-queue
-description: Runs the hands-on quality pass that automation cannot do — pulling a shipped slice, actually using it, and turning what Brandon notices into new tickets rather than fixing it in a bloated context. Automated end-to-end coverage produces software that is technically correct and tasteless; the judgment about whether a thing feels right is the one input an agent cannot generate. Use when Brandon types /qa, when a ticket lands in needs-qa after commit, when he says "let me try it" or "this feels off", or when a batch from /implement finishes and the queue has entries. Reads qa.queue from ~/.claude/assay.config.json. Never fixes anything itself.
+description: Runs the hands-on quality pass that automation cannot do — pulling a shipped slice, actually using it, and turning what the engineer notices into new tickets rather than fixing it in a bloated context. Automated end-to-end coverage produces software that is technically correct and tasteless; the judgment about whether a thing feels right is the one input an agent cannot generate. Use when the engineer types /qa, when a ticket lands in needs-qa after commit, when he says "let me try it" or "this feels off", or when a batch from /implement finishes and the queue has entries. Reads qa.queue from ~/.claude/assay.config.json. Never fixes anything itself.
 ---
 
 > **Codex notes (generated; edit the `.claude/` source, not this file).**
@@ -19,7 +19,7 @@ upstream checks whether it is *good*. Tests pass on interfaces nobody would want
 to use, error messages nobody can act on, and flows that technically work while
 feeling wrong at every step.
 
-That judgment is Brandon's, and it only happens by using the thing. This skill's
+That judgment is the engineer's, and it only happens by using the thing. This skill's
 job is to make that cheap and to make sure what he notices survives the session.
 
 ## The rule
@@ -37,9 +37,9 @@ So: write it down, file it, send the executor back to work.
 
 ## When to invoke
 
-- Brandon types `/qa`.
+- The engineer types `/qa`.
 - A `/implement` batch finishes and `needs-qa` is non-empty.
-- Brandon says "let me try it", "this feels off", "that's not quite right".
+- The engineer says "let me try it", "this feels off", "that's not quite right".
 - After any commit of user-facing behavior when `qa.queue` is `true`.
 
 ## Invocation contract
@@ -62,7 +62,7 @@ Acceptance, and Out of scope sections, plus the commit SHA.
 
 ### Step 2: BRIEF
 
-Tell Brandon exactly how to exercise it. Not "test the feature" — the specific
+Tell the engineer exactly how to exercise it. Not "test the feature" — the specific
 commands, the URL, the input that reaches the new path:
 
 ```
@@ -88,7 +88,7 @@ Use the `run` skill when the project has a launch path it already knows.
 
 ### Step 3: OBSERVE
 
-Brandon uses it. Claude stays quiet unless asked. Do **not** narrate what should
+The engineer uses it. Claude stays quiet unless asked. Do **not** narrate what should
 happen — that primes him to see it, and the whole value of this step is an
 unprimed reaction.
 
@@ -114,7 +114,7 @@ already lost the complaint.
 ### Step 5: VERDICT
 
 - **No blocking findings** → `/qa pass`: ticket goes `needs-qa` → `done`,
-  dependents unblock, polish tickets sit in `todo` at whatever priority Brandon
+  dependents unblock, polish tickets sit in `todo` at whatever priority the engineer
   gives them.
 - **Blocking findings** → ticket stays `needs-qa`, new QA tickets are inserted
   as blockers of whatever they block, and the board is regenerated. Say plainly
@@ -127,7 +127,7 @@ the next queued slice.
 
 A finding like "this works but the empty state is depressing" is not noise and
 does not need a defect to justify it. File it as `kind: qa`, polish, with
-Brandon's exact words in the body. An agent will never generate that ticket on
+The engineer's exact words in the body. An agent will never generate that ticket on
 its own, which is precisely why it is worth capturing.
 
 ## Integration
@@ -147,5 +147,5 @@ its own, which is precisely why it is worth capturing.
 - NEVER fix a finding inside a QA session. File it.
 - NEVER mark a ticket `done` when a blocking finding is open.
 - NEVER paraphrase a finding before recording it verbatim.
-- NEVER prime Brandon with what he should be seeing before he uses it.
+- NEVER prime the engineer with what he should be seeing before he uses it.
 - NEVER file a finding the ticket declared out of scope without asking first.

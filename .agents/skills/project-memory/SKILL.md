@@ -1,6 +1,6 @@
 ---
 name: project-memory
-description: Routes durable lessons to per-project memory files and loads relevant lessons at task start. Maintains separate lesson namespaces for auto-co, margin-invest, and personal projects. Use when starting a new task (loads project's recent lessons into context), when a /assay run completes (appends new lessons), when Brandon explicitly states a preference or correction worth remembering, when a recurring pattern is observed across 3+ tasks, or when the user asks "remember this" or "log this". Detects current project via .claude/project-name file, git remote URL pattern matching, or working directory path. Falls back to personal namespace. Caps at 500 entries per project; archives oldest 100 into compressed file when over limit. Never deletes entries without compression. Always appends, never overwrites individual entries.
+description: Routes durable lessons to per-project memory files and loads relevant lessons at task start. Maintains separate lesson namespaces for auto-co, margin-invest, and personal projects. Use when starting a new task (loads project's recent lessons into context), when a /assay run completes (appends new lessons), when the engineer explicitly states a preference or correction worth remembering, when a recurring pattern is observed across 3+ tasks, or when the user asks "remember this" or "log this". Detects current project via .claude/project-name file, git remote URL pattern matching, or working directory path. Falls back to personal namespace. Caps at 500 entries per project; archives oldest 100 into compressed file when over limit. Never deletes entries without compression. Always appends, never overwrites individual entries.
 ---
 
 > **Codex notes (generated; edit the `.claude/` source, not this file).**
@@ -46,7 +46,7 @@ Detection order (stop at first match):
 
 4. Fallback: project is `personal`.
 
-If project name detected via step 1 is not one of [auto-co, margin-invest, personal], log a warning and treat as `personal`. Brandon adds new projects by creating a new directory under `$HOME/.claude/memory/projects/<new-name>/` and adding lessons.md.
+If project name detected via step 1 is not one of [auto-co, margin-invest, personal], log a warning and treat as `personal`. The engineer adds new projects by creating a new directory under `$HOME/.claude/memory/projects/<new-name>/` and adding lessons.md.
 
 ## Entry Format
 
@@ -67,14 +67,14 @@ Rules:
 The skill appends an entry when:
 
 1. `/assay` completes successfully and the task taught a generalizable pattern.
-2. Brandon explicitly says "remember this" or "log this lesson".
+2. The engineer explicitly says "remember this" or "log this lesson".
 3. A judge from the judge-panel raises a concern that becomes a learned constraint.
 4. The same correction is made 2+ times in a session (high-signal pattern).
 5. A user-correctable mistake is made (e.g., wrong assumption stated, then corrected) — log the corrected understanding.
 
 The skill does NOT log:
 - One-off task outputs (use `episodic-memory` MCP for that).
-- Brandon's personal preferences (those go to `operator-model`).
+- The engineer's personal preferences (those go to `operator-model`).
 - Code itself (lessons are about patterns, not implementations).
 - Things that are obvious from documentation.
 
@@ -105,7 +105,7 @@ declined** — and without it, every recurring pass re-derives the same rejected
 conclusion forever.
 
 Two producers, one failure mode. The `survey` skill audits on a cadence: with no
-ledger, a finding Brandon dismissed on Monday comes back next Monday, and the
+ledger, a finding the engineer dismissed on Monday comes back next Monday, and the
 Monday after, until he stops reading the queue. The `judge-panel` vet pass drops
 by-design concerns: with no ledger, the same by-design call is re-litigated on
 every diff that touches the same code.
@@ -137,7 +137,7 @@ One entry per line, pipe-delimited, same discipline as `lessons.md`:
 
 ### Write rules
 
-Append when a finding or concern is explicitly declined: Brandon rejects one
+Append when a finding or concern is explicitly declined: The engineer rejects one
 from the survey queue, the vet pass drops one as by-design, or he waves off a
 judge concern at the gate. Never append a concern that was merely deprioritized
 — deferred is not declined, and conflating them makes the ledger a place

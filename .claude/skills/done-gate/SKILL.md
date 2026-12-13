@@ -1,6 +1,6 @@
 ---
 name: done-gate
-description: Enforces the completion contract from CLAUDE.md before any commit can proceed. Checks success criteria, tests, lint, type check, no TODO/debug leftovers, a captured red-before-green TDD proof, judge-panel verdict, and Brandon's commit approval. If any check fails, blocks the commit with the specific failure and the minimum fix. Use at the end of every /assay before invoking commit-protocol, when Brandon asks "is this ready to commit", or when any agent attempts to commit code. Nine checks total, all must pass.
+description: Enforces the completion contract from CLAUDE.md before any commit can proceed. Checks success criteria, tests, lint, type check, no TODO/debug leftovers, a captured red-before-green TDD proof, judge-panel verdict, and the engineer's commit approval. If any check fails, blocks the commit with the specific failure and the minimum fix. Use at the end of every /assay before invoking commit-protocol, when the engineer asks "is this ready to commit", or when any agent attempts to commit code. Nine checks total, all must pass.
 ---
 
 # Done Gate Skill
@@ -21,7 +21,7 @@ This check operationalizes "end-state evaluation" — the appendix recommendatio
 **Spec-driven path.** If the /assay run was invoked with a spec-id (state.json has a `spec-snapshot` reference), Check 1 reads the Success criteria section from the snapshot at `$HOME/.claude/memory/sessions/<YYYY-MM-DD>-<session-id>/spec-snapshot.md`:
 
 1. Parse each bullet under the `## Success criteria` heading.
-2. For each bullet, show Brandon the criterion and ask: "Met? (yes/no/partial/skip-with-reason)".
+2. For each bullet, show the engineer the criterion and ask: "Met? (yes/no/partial/skip-with-reason)".
 3. All bullets must be `yes` or `partial` (with note) for Check 1 to pass.
 4. Any `no` or unjustified `skip-with-reason` blocks the gate.
 5. Log the bullet-by-bullet verdict to `state.json` under `success-criteria-verdict` for the session record.
@@ -38,9 +38,9 @@ Fail mode (task-only): "No measurable success criteria stated. Cannot verify com
 ### Check 2: Tests
 
 - Tests exist for the changed code, OR
-- A written note explains why tests were skipped AND Brandon has acknowledged.
+- A written note explains why tests were skipped AND the engineer has acknowledged.
 
-Fail mode: "No tests for the changed code, and no skip-note. Either write tests or add a note like `// SKIP-TESTS: <reason>` and confirm with Brandon."
+Fail mode: "No tests for the changed code, and no skip-note. Either write tests or add a note like `// SKIP-TESTS: <reason>` and confirm with the engineer."
 
 ### Check 3: Tests Pass
 
@@ -98,7 +98,7 @@ Fix before commit."
 Fail mode: "Judge panel verdict: <block | revise with unresolved items>.
 Blocking concerns:
 - <judge>: <concern>
-Address before commit, or override with `/assay --no-judges` (requires Brandon explicit override)."
+Address before commit, or override with `/assay --no-judges` (requires an explicit engineer override)."
 
 ### Check 9: Red Before Green
 
@@ -134,18 +134,18 @@ Bypassed by `--no-tdd` and by `tdd.min_tier: NEVER`. Both are logged to
 `state.json` and to the Step 14b run record — a bypass nobody can count becomes
 the norm.
 
-### Check 8: Brandon Approval
+### Check 8: Engineer Approval
 
-- commit-protocol skill has shown Brandon a brief commit overview.
-- Brandon has typed "ship" or "y" or equivalent explicit approval.
+- commit-protocol skill has shown the engineer a brief commit overview.
+- The engineer has typed "ship" or "y" or equivalent explicit approval.
 
-Fail mode: "Awaiting Brandon's approval. Showing commit overview now."
+Fail mode: "Awaiting the engineer's approval. Showing commit overview now."
 
 ## Check Sequence
 
 Run checks 1-7 and 9 in order — 9 runs after 7, immediately before the approval flow. If any fail, STOP and surface the failure. Do not run later checks.
 
-Check 8 is the final step: only after the others pass does the gate hand off to commit-protocol for the approval flow. It is numbered 8 because Brandon's approval has always been the last thing that happens, and the completion contract in CLAUDE.md refers to it by that number.
+Check 8 is the final step: only after the others pass does the gate hand off to commit-protocol for the approval flow. It is numbered 8 because the engineer's approval has always been the last thing that happens, and the completion contract in CLAUDE.md refers to it by that number.
 
 ## Output Format
 
@@ -159,7 +159,7 @@ Lint: clean
 Type check: clean (<N> files)
 Judge panel: <verdict> (<tier>)
 TDD: <N> behaviors, each red-then-green
-Approval: received from Brandon
+Approval: received from the engineer
 
 Ready to commit.
 
@@ -179,22 +179,22 @@ Re-run /assay to re-verify, OR run /done-gate to re-check just this gate
 When `hookify` plugin is installed, done-gate registers hooks for deterministic enforcement OUTSIDE the /assay pipeline:
 
 - **PreToolUse** hook on `bash` calls matching `git commit*` — runs done-gate quick check before any git commit shell command.
-- **PreToolUse** hook on Edit/Write tools targeting protected paths — blocks edits to operator-model.md, judge-panel/SKILL.md without explicit Brandon override.
+- **PreToolUse** hook on Edit/Write tools targeting protected paths — blocks edits to operator-model.md, judge-panel/SKILL.md without explicit engineer override.
 
-These hooks fire even when /assay is not in use. Brandon cannot bypass with raw bash unless he explicitly disables hookify rules.
+These hooks fire even when /assay is not in use. The engineer cannot bypass with raw bash unless he explicitly disables hookify rules.
 
 Hook configuration lives at `$HOME/.claude/hooks/done-gate-rules.md` (managed by hookify plugin).
 
 ## Override Flags
 
-For when Brandon needs to bypass specific checks (rare, high-trust situations):
+For when the engineer needs to bypass specific checks (rare, high-trust situations):
 
 - `/assay --skip-tests "<task>"` — bypasses Check 2/3. Requires note explaining why.
 - `/assay --skip-lint "<task>"` — bypasses Check 5. Rare.
 - `/assay --skip-types "<task>"` — bypasses Check 6.
 - `/assay --no-judges "<task>"` — bypasses Check 7 (only for TRIVIAL/LOW changes; HIGH/CRITICAL still enforces).
 - `/assay --no-tdd "<task>"` — bypasses Check 9. Logged to the run record alongside the tier, so the bypass rate is measurable.
-- `/assay --force "<task>"` — bypasses ALL checks except 8 (Brandon approval). Logged loudly. Used for emergency hotfixes only.
+- `/assay --force "<task>"` — bypasses ALL checks except 8 (Engineer approval). Logged loudly. Used for emergency hotfixes only.
 
 `--force` bypass is logged to `$HOME/.claude/memory/global/force-bypass-log.md` with timestamp, project, task, and reason. Reviewed by skill-curator weekly.
 
@@ -206,7 +206,7 @@ Some checks are skipped automatically by risk tier (matching CLAUDE.md's risk ti
 - LOW: Checks 1, 4, 5, 6, 7, 8. Skip test requirement if change is comment-only. TDD not enforced at the default floor.
 - MEDIUM: all 9 checks.
 - HIGH: all 9 checks + enforce that judge-panel result is signed (verdict logged with judge list).
-- CRITICAL: all 9 checks + require commit-protocol to show Brandon the full judge panel report before approval.
+- CRITICAL: all 9 checks + require commit-protocol to show the engineer the full judge panel report before approval.
 
 Check 9's floor is configurable independently of these: `tdd.min_tier` moves it up or down, or `NEVER` removes it.
 
@@ -230,10 +230,10 @@ Required: none. Without pyright-lsp, Check 6 falls back to system pyright/mypy o
 
 ## Hard Constraints
 
-- NEVER allow a commit to proceed if any of Checks 1-7 or 9 fail without explicit Brandon override.
+- NEVER allow a commit to proceed if any of Checks 1-7 or 9 fail without explicit engineer override.
 - NEVER accept a red proof whose failure is an import, syntax, fixture, or collection error. That is a false red and Check 9 must fail on it.
 - NEVER skip Check 7 (judge-panel) for HIGH or CRITICAL changes, even with --no-judges flag.
-- NEVER skip Check 8 (Brandon approval). The engineer-in-the-loop pattern is non-negotiable.
+- NEVER skip Check 8 (Engineer approval). The engineer-in-the-loop pattern is non-negotiable.
 - NEVER silently bypass checks. Every skip is logged.
 - ALWAYS show the exact check that failed and the minimum fix.
 - ALWAYS run checks in order; do not parallelize. The order matters because later checks depend on earlier ones (e.g., judges need tests to have run).

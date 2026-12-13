@@ -41,7 +41,7 @@ Reads the ticket DAG, runs `/assay` on unblocked tickets back to back, and parks
 
 ## The bargain
 
-The playbook this pattern comes from runs agents unattended overnight in a container and lets them commit. That collides head-on with the completion contract: Brandon sees a commit overview and approves before anything lands. Rather than pick one, `/implement` splits the difference at the only point that matters.
+The playbook this pattern comes from runs agents unattended overnight in a container and lets them commit. That collides head-on with the completion contract: The engineer sees a commit overview and approves before anything lands. Rather than pick one, `/implement` splits the difference at the only point that matters.
 
 Everything up to and including done-gate runs unattended and back to back — plan, TDD cycles, judges, revision loops, the full nine checks. **The run then stops at Check 8 and queues the diff.** Commit authority never moves.
 

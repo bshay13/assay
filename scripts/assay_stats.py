@@ -159,7 +159,7 @@ def judge_acceptance(records: list[dict[str, Any]]) -> dict[str, dict[str, Any]]
             "blocks": blocks[name],
             "rate": rate,
             # Share of everything this judge raised that the vet pass threw out
-            # before Brandon saw it. A judge with a high drop rate is not
+            # before the engineer saw it. A judge with a high drop rate is not
             # reviewing, it is generating work for the vetter.
             "drop_rate": (dropped[name] / surfaced) if surfaced else 0.0,
             "verdict": _verdict(

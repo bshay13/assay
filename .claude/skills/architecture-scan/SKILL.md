@@ -1,6 +1,6 @@
 ---
 name: architecture-scan
-description: Scans a repository for shallow, highly-coupled file clusters and proposes extracting them into deep modules — narrow interfaces hiding substantial implementation. Agents are unusually sensitive to this: a sprawl of tiny files that export everything forces an agent to hold a large fragile dependency graph in context, which is exactly how context gets exhausted and bugs get written. Use when Brandon types /architecture, when a /assay run keeps touching the same six files for unrelated reasons, when a subagent reports it could not scope a change without reading half the repo, or every few days as entropy control. Proposal-only — never refactors on its own.
+description: Scans a repository for shallow, highly-coupled file clusters and proposes extracting them into deep modules — narrow interfaces hiding substantial implementation. Agents are unusually sensitive to this: a sprawl of tiny files that export everything forces an agent to hold a large fragile dependency graph in context, which is exactly how context gets exhausted and bugs get written. Use when the engineer types /architecture, when a /assay run keeps touching the same six files for unrelated reasons, when a subagent reports it could not scope a change without reading half the repo, or every few days as entropy control. Proposal-only — never refactors on its own.
 ---
 
 # architecture-scan
@@ -101,7 +101,7 @@ Per cluster, state:
 
 Nothing here refactors. Output is one of:
 
-- A report Brandon reads and closes.
+- A report the engineer reads and closes.
 - `/architecture tickets <cluster-id>` — the proposal becomes `kind: groundwork`
   tickets on the board, each an independently shippable step. A big-bang
   extraction is not a slice; break it into: introduce the interface alongside

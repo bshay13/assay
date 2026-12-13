@@ -51,7 +51,7 @@ Parse the invocation arguments before starting the pipeline. The first argument 
 | `--no-survey` | Skip the Step 8.5 branch survey and the Step 13 cadence survey for this run. Logged. |
 | `--survey` | Force the Step 8.5 branch survey even when `survey.in_pipeline` is false or the tier is TRIVIAL. |
 | `--no-spec` | Skip the Step 1 spec escalation gate. Run a MEDIUM+ task with no measurable outcome or named seam. Logged to the run record. |
-| `--force` | Bypass all done-gate checks except Check 8 (Brandon approval). Logged to force-bypass-log. Emergency use only. |
+| `--force` | Bypass all done-gate checks except Check 8 (Engineer approval). Logged to force-bypass-log. Emergency use only. |
 | `--commit-message="<msg>"` | Use exact message in commit-protocol. Skip generation. |
 | `--amend` | Amend last commit instead of new commit. |
 | `--no-push` | Skip the push question after commit. |
@@ -101,7 +101,7 @@ If the first argument is neither a spec-id nor a ticket-id, fall through to task
 
 Output a structured task spec used by later steps.
 
-**Spec escalation gate.** A bare task description carries no measurable success criteria and no testing seam. That is not a cosmetic gap: done-gate Check 1 then has nothing to check against and asks Brandon to state criteria *after* the work exists — the one moment he is guaranteed to agree with whatever got built — and Step 7's TDD loop has to invent its own seam, which is the improvisation the loop exists to prevent.
+**Spec escalation gate.** A bare task description carries no measurable success criteria and no testing seam. That is not a cosmetic gap: done-gate Check 1 then has nothing to check against and asks the engineer to state criteria *after* the work exists — the one moment he is guaranteed to agree with whatever got built — and Step 7's TDD loop has to invent its own seam, which is the improvisation the loop exists to prevent.
 
 So test the parsed task on two questions:
 
@@ -138,7 +138,7 @@ Escalation is a **judgment**, not a regex. A well-formed one-line task at MEDIUM
 
 Context load is **conditional**, not paid on every run. The triple-memory load (lessons + recall + prefs) is a fixed token tax whose payoff lands on maybe 1 ship in 5; gate it so cheap/isolated work skips it.
 
-1. **operator-model** — ALWAYS load. Cheap, high-value, applies to every change. Apply the Things Brandon Hates filter to suppress patterns he has rejected.
+1. **operator-model** — ALWAYS load. Cheap, high-value, applies to every change. Apply the Things the engineer Hates filter to suppress patterns he has rejected.
 1b. **context-glossary** — ALWAYS load, all tiers. Read the project glossary at `glossary.path` (default `CONTEXT.md`). It is small and it prevents this run from coining a second name for a concept the project already named. Above ~150 lines, load the headings plus each entry's `Is:` line and read full entries on demand.
 2. **project-memory** — load `lessons.md` and surface 3-5 relevant lessons ONLY when tier ≥ MEDIUM, OR the task names a subsystem with known prior lessons. TRIVIAL/LOW skip.
 3. **session-recall** — search past sessions (3-tier fallback: episodic-memory MCP → project-memory grep → ripgrep) ONLY when the task signals prior art: keywords like "again", "like we did", "continue", "same as", or an explicit ticket/PR/spec reference. Otherwise skip.
@@ -173,9 +173,9 @@ If the plan cannot be arranged that way in one reviewable diff, that is the sign
 
 Plans that skip straight to a specific file edit on HIGH/CRITICAL get a one-shot revise prompt: "Plan jumped to specifics. Show the broader surface first."
 
-Show plan to Brandon. Accept: ship, revise, abort.
+Show plan to the engineer. Accept: ship, revise, abort.
 - ship — proceed to Step 4.
-- revise — incorporate Brandon's feedback, regenerate, show again.
+- revise — incorporate the engineer's feedback, regenerate, show again.
 - abort — halt pipeline, save state.
 
 ### Step 4: RISK CLASSIFY
@@ -194,7 +194,7 @@ Classification signals:
 - Keywords in task description (deploy, migrate, delete, drop table, force, rotate keys = HIGH+).
 - Project-specific overrides (margin-invest financial calc = HIGH minimum).
 
-If `--risk=<tier>` flag is set, override. Show the override to Brandon and confirm before continuing.
+If `--risk=<tier>` flag is set, override. Show the override to the engineer and confirm before continuing.
 
 **Effort Budget by Tier.** Risk tier locks a ceiling on subagent count and per-subagent tool calls. Pattern adapted from the Anthropic multi-agent research system: scale agent effort to query complexity, embed budgets in the prompt to prevent overinvestment in simple work. Ceilings are calibrated for /assay's code-orchestrator task shape, not research-product fan-out.
 
@@ -206,7 +206,7 @@ TRIVIAL/LOW always execute inline (single agent); no subagent budget applies. Bu
 | HIGH | 3–5 | 20 | 100 |
 | CRITICAL | 5–8 | 25 | 200 (logged per call when exceeded) |
 
-The lead tracks **subagent dispatch count** (a real, countable quantity) against the tier's max-subagents ceiling — this is the hard limit. The per-subagent tool-call ceiling is an **advisory budget stated in each Delegation Brief** (Step 5 `boundaries` field); the subagent self-enforces by finalizing and returning an artifact ref (Step 7) when it approaches its cap, rather than continuing. The lead does NOT attempt to self-count its own tool calls — models do not reliably tally their own actions, so there is no `tool_call_tally`; true token-accounting enforcement is deferred to a future Workflow-based rewrite. If the subagent-count ceiling is hit, halt EXECUTE and surface to Brandon: "(a) raise budget, (b) take results so far, (c) abort and save state."
+The lead tracks **subagent dispatch count** (a real, countable quantity) against the tier's max-subagents ceiling — this is the hard limit. The per-subagent tool-call ceiling is an **advisory budget stated in each Delegation Brief** (Step 5 `boundaries` field); the subagent self-enforces by finalizing and returning an artifact ref (Step 7) when it approaches its cap, rather than continuing. The lead does NOT attempt to self-count its own tool calls — models do not reliably tally their own actions, so there is no `tool_call_tally`; true token-accounting enforcement is deferred to a future Workflow-based rewrite. If the subagent-count ceiling is hit, halt EXECUTE and surface to the engineer: "(a) raise budget, (b) take results so far, (c) abort and save state."
 
 **Model by Tier.** Risk tier selects the *model* each subagent and judge runs on, not just agent count. This is the highest cost-per-quality lever: a cheap-model reviewer costs a fraction of a frontier-model one at near-equal signal for low-stakes work, while high-stakes reasoning still gets the strongest model.
 
@@ -218,7 +218,7 @@ The lead tracks **subagent dispatch count** (a real, countable quantity) against
 
 Model names are the Agent tool's `model` aliases, not versioned model IDs — the alias is what the dispatch parameter accepts, and it tracks the current release without an edit here.
 
-The lead dispatches every subagent (Steps 5, 7) with the tier's default model. Judge-panel (Step 8) overrides per-judge — correctness/security/systemic judges run `opus` regardless of tier, nit-class judges run `haiku` (see judge-panel SKILL.md roster `model` column). Brandon can override the tier model with the existing `--risk=` flag (which relocks the tier and its model).
+The lead dispatches every subagent (Steps 5, 7) with the tier's default model. Judge-panel (Step 8) overrides per-judge — correctness/security/systemic judges run `opus` regardless of tier, nit-class judges run `haiku` (see judge-panel SKILL.md roster `model` column). The engineer can override the tier model with the existing `--risk=` flag (which relocks the tier and its model).
 
 Output: risk tier + effort budget + tier model locked for the rest of the pipeline.
 
@@ -241,7 +241,7 @@ tool_list:     <explicit tools/skills/MCPs the subagent may use. Anything not li
 boundaries:    <what is OUT of scope. e.g. "do not touch tests/, do not propose alternative designs, do not exceed 15 tool calls per Step 4 budget">
 ```
 
-Lead fills the brief from the plan + risk tier's effort budget. Before dispatch, lead validates all four fields are non-empty; if any field is missing, halt and log `BRIEF_INCOMPLETE: <field>` before re-attempting. Subagents that return work outside `boundaries` are rejected; lead re-dispatches with sharpened boundaries. Boundary-violation re-dispatches are capped at 2 per subagent slot; third violation halts EXECUTE and surfaces to Brandon with the offending output.
+Lead fills the brief from the plan + risk tier's effort budget. Before dispatch, lead validates all four fields are non-empty; if any field is missing, halt and log `BRIEF_INCOMPLETE: <field>` before re-attempting. Subagents that return work outside `boundaries` are rejected; lead re-dispatches with sharpened boundaries. Boundary-violation re-dispatches are capped at 2 per subagent slot; third violation halts EXECUTE and surfaces to the engineer with the offending output.
 
 **Parallel Tool Call Rule.** Subagents and inline lead executions issue 3+ tool calls in a single message when the calls are independent. Sequential tool use is reserved for genuinely dependent operations. This codifies what's already best practice — it's here so the rule is greppable when a slow sequential pattern is observed.
 
@@ -286,7 +286,7 @@ Subagents doing implementation work carry the cycle in their delegation brief an
 
 If any subagent times out or errors:
 - Log the failure.
-- Surface to Brandon: "(a) retry that subagent, (b) take over inline, (c) abort and save state."
+- Surface to the engineer: "(a) retry that subagent, (b) take over inline, (c) abort and save state."
 
 **Artifact Reference Protocol.** Anthropic finding: routing every subagent result through the lead's context window creates a game of telephone and burns tokens copying large outputs through conversation history. Trigger is structural, not token-counted (token counting at write-time is not reliably available to the subagent): use the protocol for any structured artifact (code patch, table, diff plan, JSON, analysis report) OR any prose output longer than ~10 lines. Short prose findings (≤10 lines) may be inlined.
 
@@ -388,7 +388,7 @@ Address judge feedback marked `must_address_before_ship`.
 - Re-run affected tests.
 - Return to Step 8 for re-review (up to 2 revision cycles).
 
-After 2 revision cycles, if judges still block: STOP and surface to Brandon. Do not enter infinite loop.
+After 2 revision cycles, if judges still block: STOP and surface to the engineer. Do not enter infinite loop.
 
 ### Step 10: DONE GATE
 
@@ -396,7 +396,7 @@ Invoke **done-gate** to run all 9 checks. Risk-tier adjustments from done-gate's
 
 Check 9 (red before green) reads `state.json.tdd` and fails on a missing proof or a false red. It is bypassed by `--no-tdd` and by `tdd.min_tier: NEVER`, both logged.
 
-**Diff snapshot (after).** Record the final changeset stat into `state.json.diff_after_review` as `{files, added, deleted}` — this is the post-judge, post-revise shape of the diff. Also record which judge concerns were actually acted on: for each judge in `state.json.judges`, set `accepted` to the count of that judge's concerns that produced a change in the diff or an explicit "will fix" from Brandon. A concern Brandon waved off is raised-but-not-accepted, and that distinction is the entire point of the judge acceptance metric — do not inflate it.
+**Diff snapshot (after).** Record the final changeset stat into `state.json.diff_after_review` as `{files, added, deleted}` — this is the post-judge, post-revise shape of the diff. Also record which judge concerns were actually acted on: for each judge in `state.json.judges`, set `accepted` to the count of that judge's concerns that produced a change in the diff or an explicit "will fix" from the engineer. A concern the engineer waved off is raised-but-not-accepted, and that distinction is the entire point of the judge acceptance metric — do not inflate it.
 
 Honor skip flags: `--skip-tests`, `--skip-lint`, `--skip-types`, `--no-tdd`, `--force`. Each logged.
 
@@ -404,17 +404,17 @@ If any check fails: surface failure, halt pipeline, save state.
 
 ### Step 11: COMMIT
 
-If `--dry-run` flag is set: halt pipeline before committing. Surface to Brandon:
+If `--dry-run` flag is set: halt pipeline before committing. Surface to the engineer:
 - Full diff (file count, +/- lines, changed paths).
 - Judge verdict from Step 8.
 - Done-gate check results from Step 10.
 
-Save state to `$HOME/.claude/memory/sessions/<YYYY-MM-DD>-<session-id>/` with `state.json` field `dry_run: true` and `next_step: 11`. Skip Steps 12-14. Tell Brandon: "Dry-run complete. Inspect changes, then `/assay resume` to commit, or modify files and re-run."
+Save state to `$HOME/.claude/memory/sessions/<YYYY-MM-DD>-<session-id>/` with `state.json` field `dry_run: true` and `next_step: 11`. Skip Steps 12-14. Tell the engineer: "Dry-run complete. Inspect changes, then `/assay resume` to commit, or modify files and re-run."
 
 Otherwise, invoke **commit-protocol** for the 5-step engineer-in-the-loop commit flow.
 
 - Generate commit message (or use `--commit-message=` if provided).
-- Show overview to Brandon.
+- Show overview to the engineer.
 - Wait for explicit approval (ship, y, yes, commit, go).
 - Commit (honors `--amend` flag).
 - Push decision (honors `--no-push` and `--auto-push` flags).
@@ -427,7 +427,7 @@ If commit fails (pre-commit hook rejection): surface, offer auto-fix, do not byp
 3. Update the matching row in `$HOME/.claude/memory/projects/<ns>/specs/_index.md`.
 4. Leave the spec body unchanged — it's the historical record of what was shipped.
 
-If the spec file has been edited since the snapshot (mtime diverges), surface to Brandon: "Spec `<spec-id>` was modified during the ship run. Apply status update anyway? (yes/no/diff)." Default no — abort the status flip but keep the commit.
+If the spec file has been edited since the snapshot (mtime diverges), surface to the engineer: "Spec `<spec-id>` was modified during the ship run. Apply status update anyway? (yes/no/diff)." Default no — abort the status flip but keep the commit.
 
 **Ticket status flip (only when this /assay was invoked with a ticket-id).** On commit success:
 
@@ -440,7 +440,7 @@ If the spec file has been edited since the snapshot (mtime diverges), surface to
 
 Closes the loop to production. Skipped by default: most repos in this tree are frozen (margin_invest decommissioned; aie_roadmap/shadybad non-deploying). Fires ONLY when opted in — any of: `--deploy` set, task primary verb ∈ {deploy, release, land}, or the project defines `.claude/deploy.md`. No trigger → skip silently to Step 12.
 
-**Irreversible-action gate (always).** Deploy is CRITICAL tier by definition (Risk Tiers, AGENTS.md). It NEVER runs without explicit Brandon approval, regardless of `--auto-push` or `--force` — those govern git, not production. Surface the target (env, project, commit SHA) and wait for explicit "deploy" / "go". `--no-deploy` hard-disables the stage even when a trigger matches.
+**Irreversible-action gate (always).** Deploy is CRITICAL tier by definition (Risk Tiers, AGENTS.md). It NEVER runs without explicit engineer approval, regardless of `--auto-push` or `--force` — those govern git, not production. Surface the target (env, project, commit SHA) and wait for explicit "deploy" / "go". `--no-deploy` hard-disables the stage even when a trigger matches.
 
 1. **Preflight.** Confirm Step 11 committed AND pushed — deploy off an unpushed commit is refused. Resolve the deploy target from the project's `.claude/deploy.md` (contract + template: `templates/deploy.md` in the assay repo; required keys `env`, `command`, `health_url`, `expected_status`). No `.claude/deploy.md` → surface "no deploy target — skipping", proceed to Step 12. Do NOT infer a target from directory shape — absence of the file means opt-out.
 2. **Deploy.** Run `command` from the contract. `mcp:vercel` → Vercel MCP `deploy_to_vercel`; any other value → run verbatim as a shell command. Capture deployment URL + build logs. Build failure → HALT, surface logs, save state, route to postmortem. Do NOT proceed to canary.
@@ -459,7 +459,7 @@ Skipped on `--dry-run` halts (no commit to learn from). Runs on the eventual `/a
 After successful commit:
 
 1. **project-memory** — extract lessons from this run. Append to project's `lessons.md`. Format: `[<date>] <project>: <takeaway>`.
-2. **operator-model** — if Brandon corrected, overrode, or rejected anything during the pipeline, update operator-model with the new signal.
+2. **operator-model** — if the engineer corrected, overrode, or rejected anything during the pipeline, update operator-model with the new signal.
 3. **session-recall** — write session summary to `$HOME/.claude/memory/sessions/<date>-<session-id>/`.
 4. **context-glossary** — scan the shipped diff for concepts the glossary does not name (`/context extract`). Proposals only, capped at 5, never blocking. A term that had to be explained twice during this run is the strongest candidate.
 
@@ -468,7 +468,7 @@ These updates are append-only. Never overwrite existing lessons or operator-mode
 ### Step 12.5: CADENCE SURVEY (post-ship, async — off the critical path)
 
 Same contract as CURATE CHECK below: it fires after the report is delivered, it
-is detached, and it NEVER blocks the commit, the report, or Brandon. Recorded as
+is detached, and it NEVER blocks the commit, the report, or the engineer. Recorded as
 the `survey-cadence` stage.
 
 Read `$HOME/.claude/memory/projects/<ns>/last-survey-run.txt`. If it is missing
@@ -487,13 +487,13 @@ ship is worse than no discovery — the same rule the run recorder lives under.
 
 ### Step 13: CURATE CHECK (post-ship, async — off the critical path)
 
-Curation is skill hygiene, not part of shipping a change. It NEVER blocks commit, the report, or Brandon. The per-run `propose` mode is removed (it taxed every ship for a rare payoff).
+Curation is skill hygiene, not part of shipping a change. It NEVER blocks commit, the report, or the engineer. The per-run `propose` mode is removed (it taxed every ship for a rare payoff).
 
 After the report is delivered: check `$HOME/.claude/memory/global/last-curator-run.txt`. If missing OR 7+ days old, fire **skill-curator** in `full` mode as a detached background pass and update the timestamp. If skill-curator proposes anything, note the count in the report's `Curator:` line if the pass finished in time, otherwise leave it for the next session. If under 7 days, do nothing — skip entirely.
 
 ### Step 14: REPORT (NOTION is now on-demand, not a pipeline prompt)
 
-NOTION ROUTE is removed from the pipeline. /assay no longer prompts "push to Notion?" per artifact at the end of every run — that interrupted every ship for a rarely-taken action. Instead, the report lists eligible artifacts and their local paths; Brandon pushes what he wants with an on-demand `/share <artifact>` (routes through notion-bridge). Default is local-only.
+NOTION ROUTE is removed from the pipeline. /assay no longer prompts "push to Notion?" per artifact at the end of every run — that interrupted every ship for a rarely-taken action. Instead, the report lists eligible artifacts and their local paths; the engineer pushes what he wants with an on-demand `/share <artifact>` (routes through notion-bridge). Default is local-only.
 
 Generate final /assay report:
 ASSAY COMPLETE ✓
@@ -573,7 +573,7 @@ Read the numbers back with `/assay-stats`.
 
 ### Saving State on Interrupt
 
-If pipeline is interrupted (Brandon types "stop", subagent times out and Brandon chooses abort, judge-panel returns block, etc.), save:
+If pipeline is interrupted (The engineer types "stop", subagent times out and the engineer chooses abort, judge-panel returns block, etc.), save:
 
 `$HOME/.claude/memory/sessions/<YYYY-MM-DD>-<session-id>/`
   - `state.json` — current step, completed steps, flag values, classifications. For `--dry-run` halts: also includes `dry_run: true` and `next_step: 11`. Carries `artifacts: [...]` (Step 7 Artifact Reference Protocol), `phase_summaries: {<phase>: <summary>}` (Long-Horizon Hand-off, below), `subagent_dispatch_count: <int>` (Step 4 Effort Budget — real countable hard limit, replaces the former self-counted `tool_call_tally`), `tier_model: <haiku|sonnet|opus>` (Step 4 Model by Tier), `handoff_pending: bool` (Hand-off flag), and `subagent_failures: [{slug, reason, timestamp}]`.
@@ -588,7 +588,7 @@ If pipeline is interrupted (Brandon types "stop", subagent times out and Brandon
 
 `/assay resume` (or `/assay resume <session-id>` for specific older session):
 - Loads most recent session state.
-- Shows Brandon the summary: "Resuming from Step <N>. Last action: <description>. Continue? (yes / restart / abort)."
+- Shows the engineer the summary: "Resuming from Step <N>. Last action: <description>. Continue? (yes / restart / abort)."
 - On yes, picks up at the next step.
 - If state has `dry_run: true`, resume re-verifies the working tree matches the saved changeset (warn if drift), then runs Step 11 COMMIT onward as a normal commit. If ANY file changed since the dry-run, Step 8 re-runs in full — the saved verdict describes a diff that no longer exists, and a drift warning is not a substitute for re-judging.
 
@@ -596,11 +596,11 @@ If pipeline is interrupted (Brandon types "stop", subagent times out and Brandon
 
 Anthropic finding: production agents engage in long conversations that exceed standard context windows; the fix is intelligent compression + memory hand-offs, not larger context. /assay inherits this pattern for long-running sessions (HIGH/CRITICAL with many subagents, or a /assay resume that has accumulated many phases).
 
-Trigger: any of (a) Claude Code emits a compaction or context-pressure warning, (b) the SessionStart context reports token usage in the high band, (c) the lead has dispatched ≥3 subagents in a single HIGH/CRITICAL run with artifacts accumulating in `state.json.artifacts`. If none of these signals are available, the protocol is opt-in — Brandon or the lead invokes it manually when a long run feels close to the limit.
+Trigger: any of (a) Claude Code emits a compaction or context-pressure warning, (b) the SessionStart context reports token usage in the high band, (c) the lead has dispatched ≥3 subagents in a single HIGH/CRITICAL run with artifacts accumulating in `state.json.artifacts`. If none of these signals are available, the protocol is opt-in — the engineer or the lead invokes it manually when a long run feels close to the limit.
 
 Protocol:
 
-1. **Summarize completed phases.** For each pipeline step already completed (e.g., PARSE, CONTEXT LOAD, PLAN, DISPATCH), write a ≤300-line summary into `state.json.phase_summaries[<step-name>]`. Include: what was decided, what artifacts were produced (paths only, by ref), what was rejected. If a summary exceeds 300 lines, write it in full with a `truncation_marker: false` field AND surface to Brandon: "phase summary for <step> oversize — review before continuing hand-off."
+1. **Summarize completed phases.** For each pipeline step already completed (e.g., PARSE, CONTEXT LOAD, PLAN, DISPATCH), write a ≤300-line summary into `state.json.phase_summaries[<step-name>]`. Include: what was decided, what artifacts were produced (paths only, by ref), what was rejected. If a summary exceeds 300 lines, write it in full with a `truncation_marker: false` field AND surface to the engineer: "phase summary for <step> oversize — review before continuing hand-off."
 2. **Preserve full artifacts.** The Artifact Reference Protocol already wrote the full bodies to `artifacts/<slug>.md`. Do not duplicate them in summaries — refs are enough.
 3. **Fresh subagent, clean context.** When dispatching the next subagent, hand it: (a) its Structured Delegation Brief, (b) the relevant `phase_summaries` entries, (c) the artifact refs it needs by path. Do not pass full prior conversation history.
 4. **Lead can also restart its own context.** If lead approaches the threshold, lead writes a `lead_handoff.md` checkpoint into the session dir capturing remaining steps + outstanding subagent results, sets `state.json.handoff_pending: true`, then a fresh lead instance resumes from that checkpoint.
@@ -612,34 +612,34 @@ Hand-offs are append-only: phase_summaries entries never overwrite prior ones; i
 
 Step 12 (LEARN) only fires after a successful commit. Without a counterpart, every aborted, blocked, or halted run produces zero learning — and failures carry the highest-signal lessons.
 
-On any non-success exit from Steps 3, 7, 8, 9, 10, 11, or 11.5 (Brandon abort, subagent timeout chosen abort, judge `block`, revise cycles exceeded, done-gate failure, pre-commit hook rejection with no auto-fix, deploy build failure or canary rollback), and on any `stop`/`abort` input mid-pipeline:
+On any non-success exit from Steps 3, 7, 8, 9, 10, 11, or 11.5 (Engineer abort, subagent timeout chosen abort, judge `block`, revise cycles exceeded, done-gate failure, pre-commit hook rejection with no auto-fix, deploy build failure or canary rollback), and on any `stop`/`abort` input mid-pipeline:
 
 1. Save state per "Saving State on Interrupt" above.
 2. Invoke the **postmortem** skill in `auto` mode with `failure_step`, `attempted_action`, `gate_verdict`, and `partial_changeset` pulled from the saved state.
-3. The skill surfaces two questions (root cause + change going forward) and routes Brandon's response to project-memory (always proposed), operator-model (when about Brandon/Claude behavior), a skill-description suggestion (when a skill is named), and notion-bridge (when team-relevant).
-4. If Brandon types `skip`, the skill logs to `$HOME/.claude/memory/global/postmortem-skipped-log.md` and exits clean. Skipping never blocks the state-save-and-exit.
+3. The skill surfaces two questions (root cause + change going forward) and routes the engineer's response to project-memory (always proposed), operator-model (when about the engineer/Claude behavior), a skill-description suggestion (when a skill is named), and notion-bridge (when team-relevant).
+4. If the engineer types `skip`, the skill logs to `$HOME/.claude/memory/global/postmortem-skipped-log.md` and exits clean. Skipping never blocks the state-save-and-exit.
 5. Emit a Step 14b run record with `outcome` set to `halted`, `aborted`, or `blocked` (whichever matches), plus `halt_step: <N>` and whatever stage/judge data the run reached. Halted runs carry the highest-signal instrumentation — a judge that blocks often but whose blocks are never accepted is exactly what the acceptance metric exists to find, and dropping failed runs from the log biases every rate upward.
 6. Postmortem skill failures are non-blocking — /assay's own halt path completes regardless.
 
-The skill is opportunistic — it runs after state is already safe on disk. Brandon can also invoke `/postmortem --from-session=<session-id>` later if he skipped at the time and wants to revisit.
+The skill is opportunistic — it runs after state is already safe on disk. The engineer can also invoke `/postmortem --from-session=<session-id>` later if he skipped at the time and wants to revisit.
 
 ## Failure Modes Per Step
 
 | Step | Common failure | Default behavior |
 |------|----------------|------------------|
-| 1 PARSE | Task too vague | Ask Brandon one clarifying question. |
+| 1 PARSE | Task too vague | Ask the engineer one clarifying question. |
 | 1 PARSE | Spec-id not found in current namespace | Search other namespaces; surface match or refuse with "Spec `<spec-id>` not found." |
-| 1 PARSE | Spec status is `draft` | Refuse. Tell Brandon to run `/spec approve <spec-id>` first. |
+| 1 PARSE | Spec status is `draft` | Refuse. Tell the engineer to run `/spec approve <spec-id>` first. |
 | 1 PARSE | MEDIUM+ task with no measurable outcome or named seam | Escalate to `/spec`, defaulting to yes. `proceed` continues; `--no-spec` skips the gate. Logged either way. |
 | 1 PARSE | Spec status is `shipped` | Warn. Allow only with `--force`. |
-| 11 COMMIT | Spec mtime diverged from snapshot | Surface to Brandon. Default: keep commit, skip status flip. |
+| 11 COMMIT | Spec mtime diverged from snapshot | Surface to the engineer. Default: keep commit, skip status flip. |
 | 2 CONTEXT | Memory file corrupt | Log warning. Continue with empty context. |
 | 3 PLAN | Plan tool unavailable | Generate inline plan. Note degradation. |
-| 4 RISK | Cannot classify | Default to MEDIUM. Surface to Brandon. |
+| 4 RISK | Cannot classify | Default to MEDIUM. Surface to the engineer. |
 | 5 DISPATCH | Subagent plugin missing | Sequential inline. Note. |
-| 6 MCP ROUTE | All MCPs disconnected | Surface to Brandon. Offer continue without MCPs or abort. |
-| 7 EXECUTE | Subagent times out | Brandon picks: retry, inline, abort. |
-| 8 JUDGE | Judge unreachable | Skip that judge and continue, UNLESS it is mandatory under judge-panel Aggregation rule 0 (Security on a security-tagged diff at any tier; Karpathy and Failure Mode on HIGH/CRITICAL; Threat Modeler on a security-tagged HIGH/CRITICAL) — those get one re-dispatch, then the verdict is `block`. If the panel cannot form quorum (≥50% of expected judges), surface to Brandon. |
+| 6 MCP ROUTE | All MCPs disconnected | Surface to the engineer. Offer continue without MCPs or abort. |
+| 7 EXECUTE | Subagent times out | The engineer picks: retry, inline, abort. |
+| 8 JUDGE | Judge unreachable | Skip that judge and continue, UNLESS it is mandatory under judge-panel Aggregation rule 0 (Security on a security-tagged diff at any tier; Karpathy and Failure Mode on HIGH/CRITICAL; Threat Modeler on a security-tagged HIGH/CRITICAL) — those get one re-dispatch, then the verdict is `block`. If the panel cannot form quorum (≥50% of expected judges), surface to the engineer. |
 | 9 REVISE | 2 cycles exceeded | Halt. Surface unresolved blockers. |
 | 10 DONE GATE | Any check fails | Halt. Show fix. |
 | 11 COMMIT | Hook rejection | Surface. Offer auto-fix. Never bypass. |
@@ -652,8 +652,8 @@ The skill is opportunistic — it runs after state is already safe on disk. Bran
 | 14 REPORT | Report write fails | Print report to stdout. Log error. Do not block. (Notion is on-demand `/share`, not in-pipeline — no failure mode here.) |
 | 14b RUN RECORD | Recorder rejects the record (schema error) | Print the recorder's message in the report. Do not retry with invented values. Do not block. |
 | 14b RUN RECORD | Recorder script missing or unreadable | Note "run record skipped" in the report. Do not block. |
-| State (Hand-off) | phase_summaries write fails | Retry once. On second failure, surface to Brandon — hand-off cannot proceed safely without persisted summaries. |
-| State (Hand-off) | lead_handoff.md missing on resume | Refuse resume with handoff_pending=true. Tell Brandon to inspect session dir or restart. |
+| State (Hand-off) | phase_summaries write fails | Retry once. On second failure, surface to the engineer — hand-off cannot proceed safely without persisted summaries. |
+| State (Hand-off) | lead_handoff.md missing on resume | Refuse resume with handoff_pending=true. Tell the engineer to inspect session dir or restart. |
 | State (Artifacts) | artifact write fails | Subagent retries write; on second failure, returns inline body with `inline_fallback: true` marker. Lead logs the fallback. |
 
 ## Hard Constraints
@@ -662,31 +662,31 @@ The skill is opportunistic — it runs after state is already safe on disk. Bran
 - NEVER skip invoking judge-panel at all. Tier and flags select judges inside the skill; they do not gate whether it is consulted. A caller that short-circuits the skill revokes every guarantee the skill makes.
 - NEVER return a verdict other than `block` when a judge mandatory under judge-panel Aggregation rule 0 did not run — whether it failed, or was never dispatched.
 - NEVER auto-push without `--auto-push` flag.
-- NEVER deploy (Step 11.5) without explicit Brandon approval. `--auto-push` and `--force` govern git, NOT production — neither bypasses the deploy gate. Rollback is likewise explicit-approval only.
+- NEVER deploy (Step 11.5) without explicit engineer approval. `--auto-push` and `--force` govern git, NOT production — neither bypasses the deploy gate. Rollback is likewise explicit-approval only.
 - NEVER push to protected branches without per-push confirmation.
-- NEVER bypass done-gate Check 8 (Brandon approval). Even `--force` does not bypass approval.
-- NEVER write to operator-model.md without Brandon's explicit acknowledgment of the change.
+- NEVER bypass done-gate Check 8 (Engineer approval). Even `--force` does not bypass approval.
+- NEVER write to operator-model.md without the engineer's explicit acknowledgment of the change.
 - NEVER infinite-loop the revise step. Hard cap at 2 cycles.
-- ALWAYS save state on interrupt. Brandon should be able to resume.
+- ALWAYS save state on interrupt. The engineer should be able to resume.
 - ALWAYS produce the final report, even on partial completion or failure.
 - ALWAYS log force-bypass usage. Every `--force` invocation is reviewed by skill-curator weekly.
 - ALWAYS emit a Step 14b run record, on success and on halt alike. Logging only successful runs biases every metric upward.
 - NEVER fabricate a run-record field to avoid an `unknown`. An honest gap is data; a guess is corruption.
 - NEVER let a pre-existing survey finding block a ship. It is queued, not a gate. A slice does not inherit the debt of the files it touched.
 - NEVER auto-promote a survey finding to the board unless it clears every condition in the survey skill's promotion bar, and never past `survey.max_promote_per_cycle`.
-- NEVER let the cadence survey delay the commit, the report, or Brandon. Detached, or not at all.
-- NEVER let a judge concern reach REVISE or Brandon without Step 8's VET pass re-opening its cited location.
+- NEVER let the cadence survey delay the commit, the report, or the engineer. Detached, or not at all.
+- NEVER let a judge concern reach REVISE or the engineer without Step 8's VET pass re-opening its cited location.
 - NEVER let the run recorder block, delay, or alter a ship. It is instrumentation, not a gate.
-- NEVER run a `/assay <spec-id>` when the spec status is `draft`. Force Brandon through `/spec approve` first.
+- NEVER run a `/assay <spec-id>` when the spec status is `draft`. Force the engineer through `/spec approve` first.
 - NEVER overwrite a spec's `shipped-at` or `shipped-commit` fields once set. Re-shipping with `--force` requires a new spec.
 - ALWAYS snapshot the spec into session state on entry. The snapshot is the contract for this ship run; later edits to the spec file do not affect a run in progress.
 - NEVER commit when `--dry-run` flag is set. Always save state and surface diff + verdict instead.
 - NEVER dispatch a subagent without a Structured Delegation Brief (objective, output_format, tool_list, boundaries). Free-form delegation is rejected — re-dispatch with a brief.
 - NEVER inline a subagent output longer than ~200 tokens in lead context. Use the Artifact Reference Protocol — write the body to `sessions/<id>/artifacts/<slug>.md`, return a ref.
-- NEVER exceed a tier's per-subagent tool-call ceiling without explicit Brandon override. At the ceiling, the subagent must finalize and return an artifact ref.
+- NEVER exceed a tier's per-subagent tool-call ceiling without explicit engineer override. At the ceiling, the subagent must finalize and return an artifact ref.
 - NEVER replay full conversation history into a fresh subagent on Long-Horizon Hand-off. Pass `phase_summaries` + artifact refs only.
 - NEVER dispatch a subagent with an incomplete Structured Delegation Brief. Lead validates all four fields are non-empty before dispatch; missing field → halt and log `BRIEF_INCOMPLETE: <field>`.
-- NEVER re-dispatch a subagent more than 2 times for boundary violations. Third violation surfaces the offending output to Brandon and halts EXECUTE.
+- NEVER re-dispatch a subagent more than 2 times for boundary violations. Third violation surfaces the offending output to the engineer and halts EXECUTE.
 - NEVER resume a session with `handoff_pending: true` by replaying — always read `lead_handoff.md` first.
 
 ## Design Influences
