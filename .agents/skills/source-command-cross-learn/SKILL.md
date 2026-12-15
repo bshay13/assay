@@ -29,7 +29,7 @@ Companion to `skill-curator` (which works on skill files) and `operator-model` (
 | Flag | Effect |
 |------|--------|
 | `--min-cluster=<n>` | Minimum lessons per cluster to qualify as a pattern. Default: 3. |
-| `--projects=<list>` | Limit to comma-separated project list. Default: all 3 (auto-co, margin-invest, personal). |
+| `--projects=<list>` | Limit to comma-separated project list. Default: every directory under `$HOME/.claude/memory/projects/`. |
 | `--dry-run` | Surface clusters and proposals but write nothing. |
 | `--since=<date>` | Only consider lessons dated ≥ this ISO date. Default: all. |
 
@@ -44,6 +44,7 @@ For each project in scope:
 - Parse entries (one per line, pipe-delimited per project-memory skill: `<ISO-timestamp> | <task-summary> | <lesson> | <tags>`).
 - Skip entries whose tags contain `federated:*` (already promoted — see project-memory `exclude_federated` rule).
 - Skip empty files. Skip files where last entry is older than `--since` if set.
+- An entry with the same timestamp and lesson text in two files is one copied lesson. Count it once, under the project other than `personal`.
 
 Output: flat list of `(project, timestamp, task_summary, lesson, tags)` tuples.
 
@@ -104,7 +105,7 @@ Never auto-promote. Never auto-edit AGENTS.md without showing the exact diff lin
 
 ### Step 5: TAG SOURCE LESSONS
 
-For each lesson that fed an approved promotion, append `,federated:<slug>` to the tags column (last pipe-delimited field) of the original entry in its `lessons.md`. This is the ONLY write to source files. Per project-memory's federated-lessons rule, tagged entries are excluded from the next `/cross-learn` clustering pass.
+For each lesson that fed an approved promotion, append `,federated:<slug>` to the tags column (last pipe-delimited field) of the original entry in its `lessons.md` (every copy, if the lesson is in more than one file). This is the ONLY write to source files. Per project-memory's federated-lessons rule, tagged entries are excluded from the next `/cross-learn` clustering pass.
 
 Skip this step for skipped/deferred clusters. Never edit any other field of the source entry.
 
@@ -157,7 +158,7 @@ Next: review _proposed/ at your convenience; rerun /cross-learn after ~10 more l
 ## Quick Reference
 
 ```
-/cross-learn                                   # Default. min-cluster=3, all 3 projects.
+/cross-learn                                   # Default. min-cluster=3, every project.
 /cross-learn --min-cluster=5                   # Stricter pattern threshold.
 /cross-learn --projects=auto-co,margin-invest  # Skip personal namespace.
 /cross-learn --since=2026-01-01                # Only recent lessons.

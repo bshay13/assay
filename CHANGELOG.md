@@ -5,6 +5,17 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **`project-memory` project names.** Any project with a folder under
+  `~/.claude/memory/projects/` is now accepted. Before, a name other than
+  `auto-co`, `margin-invest` or `personal` fell back to `personal`, so lessons
+  the session-end hook wrote for that project were never loaded.
+- **`/cross-learn` scope.** Scans every project folder by default instead of
+  three fixed names, and counts a lesson copied into two files once.
+
 ## 0.2.0 — Discovery
 
 Assay could execute an idea well and could not find one. Every stage was
