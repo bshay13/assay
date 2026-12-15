@@ -9,10 +9,20 @@ of shipping silently.
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
 import pytest
+
+# A git hook can run this suite: a pre-push from a linked worktree exports
+# GIT_DIR, which would point every test's `git init` and `git config` at the
+# real repository. Drop inherited GIT_* variables, and ignore the developer's
+# global and system config so their hooks cannot reject the tests' commits.
+for _name in [name for name in os.environ if name.startswith("GIT_")]:
+    del os.environ[_name]
+os.environ["GIT_CONFIG_GLOBAL"] = os.devnull
+os.environ["GIT_CONFIG_NOSYSTEM"] = "1"
 
 ROOT = Path(__file__).resolve().parent.parent
 
