@@ -46,7 +46,7 @@ Detection order (stop at first match):
 
 4. Fallback: project is `personal`.
 
-If the project name detected via step 1 has no directory under `$HOME/.claude/memory/projects/`, log a warning and treat as `personal`. The engineer adds new projects by creating a new directory under `$HOME/.claude/memory/projects/<new-name>/` and adding lessons.md.
+If the project name detected via step 1 contains anything but letters, digits, `-` and `_`, or has no directory under `$HOME/.claude/memory/projects/`, log a warning and treat as `personal`. The engineer adds new projects by creating a new directory under `$HOME/.claude/memory/projects/<new-name>/` and adding lessons.md.
 
 ## Entry Format
 
@@ -197,4 +197,4 @@ Enhanced by: `claude-md-management` (for session-learning capture), `episodic-me
 - NEVER write a lesson without a tag. Untagged lessons are unsearchable and degrade the system.
 - NEVER write a lesson longer than 3 sentences. If it needs more, it is two lessons.
 - NEVER load more than 70 entries at task start. Token budget matters.
-- ALWAYS validate the project name has a directory under `$HOME/.claude/memory/projects/` before writing. Default to personal if unsure and log a warning.
+- ALWAYS validate the project name (only letters, digits, `-` and `_`, with a directory under `$HOME/.claude/memory/projects/`) before writing. Default to personal if unsure and log a warning.
