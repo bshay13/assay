@@ -1,6 +1,6 @@
 ---
 name: survey
-description: Audits a repository across nine categories and turns the findings that survive vetting into specs or tickets. Answers the one question the rest of the pipeline cannot — what is worth doing — because /spec grills a goal the engineer already has and never finds him one. Fires automatically: branch-scoped inside /assay at Step 8.5, hotspot-scoped on a post-ship cadence, and repo-scoped when /implement finds an empty board. Use when the engineer types /survey, when a ship completes and the cadence is stale, when the ticket board has nothing unblocked, or when he asks what needs attention, what is worth fixing, or where to take a project next. Read-only on source code — proposes, never refactors, never commits.
+description: "Audits a repository across nine categories and turns the findings that survive vetting into specs or tickets. Answers the one question the rest of the pipeline cannot — what is worth doing — because /spec grills a goal the engineer already has and never finds him one. Fires automatically: branch-scoped inside /assay at Step 8.5, hotspot-scoped on a post-ship cadence, and repo-scoped when /implement finds an empty board. Use when the engineer types /survey, when a ship completes and the cadence is stale, when the ticket board has nothing unblocked, or when he asks what needs attention, what is worth fixing, or where to take a project next. Read-only on source code — proposes, never refactors, never commits."
 ---
 
 # survey
